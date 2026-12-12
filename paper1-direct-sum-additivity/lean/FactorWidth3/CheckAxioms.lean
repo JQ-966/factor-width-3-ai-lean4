@@ -1,0 +1,32 @@
+import FactorWidth3
+
+#print axioms FactorWidth3.isPSD_iff_posSemidef_real
+#print axioms FactorWidth3.isPSD_iff_posSemidef_complex
+#print axioms FactorWidth3.hasWidthKFactorization_iff_mul_conjTranspose
+#print axioms FactorWidth3.frank_submatrix_equiv
+#print axioms FactorWidth3.sparse_elimination_lemma
+#print axioms FactorWidth3.exists_separated_width3_factorization
+#print axioms FactorWidth3.frank3_directSum
+#print axioms FactorWidth3.frankNat3_directSum
+#print axioms FactorWidth3.frank3_directSum_real
+#print axioms FactorWidth3.frank3_directSum_complex
+#print axioms FactorWidth3.frank3_blockDiagonal'
+#print axioms FactorWidth3.frank4_directSum_counterexample
+#print axioms FactorWidth3.frank4_directSum_counterexample_exact
+#print axioms FactorWidth3.frank4_directSum_counterexample_exact_real
+#print axioms FactorWidth3.frank4_directSum_counterexample_exact_complex
+#print axioms FactorWidth3.A_k4_posSemidef_real
+#print axioms FactorWidth3.A_k4_posSemidef_complex
+#print axioms FactorWidth3.B_k4_posSemidef_real
+#print axioms FactorWidth3.B_k4_posSemidef_complex
+#print axioms FactorWidth3.A_k4_rank
+#print axioms FactorWidth3.directSum_k4_exact_factorWidth3
+#print axioms FactorWidth3.frank_ge5_directSum_counterexample_exact
+#print axioms FactorWidth3.frank_ge5_directSum_counterexample_exact_real
+#print axioms FactorWidth3.frank_ge5_directSum_counterexample_exact_complex
+#print axioms FactorWidth3.A_k5_posSemidef_real
+#print axioms FactorWidth3.A_k5_posSemidef_complex
+#print axioms FactorWidth3.B_k5_posSemidef_real
+#print axioms FactorWidth3.B_k5_posSemidef_complex
+#print axioms FactorWidth3.frank_directSum_of_total_order_le
+#print axioms FactorWidth3.frank_directSum_of_length_le_two

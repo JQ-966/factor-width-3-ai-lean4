@@ -1,0 +1,600 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\fw}{fw}
+\DeclareMathOperator{\frank}{frank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\wt}{wt}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\FF}{\mathbb{F}_2}
+\newcommand{\boxprod}{\mathbin{\square}}
+
+\title{\textbf{Factor-Width-$3$ Rank of the Cube, Weighted Circular Ladders, and $K_{2,3}$-Free Bipartite Graphs}}
+\author{Ziyang Wang\thanks{Independent Researcher. Email: \texttt{danton89@163.com}.}}
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve both open conjectures posed by Shaked-Monderer (\emph{Linear Algebra Appl.} 752 (2027), Section~6, Example~2) concerning the factor-width-$3$ rank of positive semidefinite matrices with graph the $3$-cube $Q_3$, and establish exact formulas for two infinite matrix families over both $\R$ and $\C$.
+
+First, using a parity-vector argument over $\FF$ combined with the distinct-support reduction of Shaked-Monderer, we prove that every Hermitian matrix $A$ over $\F \in \{\R, \C\}$ whose graph $G(A)$ is bipartite and $K_{2,3}$-free satisfies
+\[
+  2|E(G(A))| + o(G(A)) \le 4\frank_3^{\F}(A),
+\]
+where $o(G)$ denotes the number of odd-degree vertices of $G$. More precisely, every distinct-support width-$3$ factorization of length $m'$ containing $p$ pure columns satisfies $2|E(G)| + o(G) + 2p \le 4m'$. For every odd hypercube $Q_d$ ($d = 2\ell+1 \ge 3$), this yields $\frank_3^{\F}(A) \ge (d+1)2^{d-2}$, improving the triangle-free edge-covering bound $d\cdot 2^{d-2}$ by $+2^{d-2}$. At $d=3$, it proves $\frank_3^{\F}(A) \ge 8$ for every matrix with graph $Q_3$ over $\R$ and $\C$, confirming Shaked-Monderer's lower-bound conjecture (originally posed for the factor-width-$3$ regime) uniformly for all factor widths. We also show that the $K_{2,3}$-free hypothesis is sharp via integer witnesses with graph $K_{2,q}$ for every odd $q \ge 3$ satisfying $\frank_3^{\F} = q < q+1$.
+
+Second, we refute Shaked-Monderer's companion conjecture in the factor-width-$2$ regime that $10$ is the minimum possible factor-width-$3$ rank (and in particular that the unsigned edge-vertex incidence Gram matrix $W W^\top$ of $Q_3$ has $\frank_3(W W^\top) = 10$). By pairing opposing width-$3$ triples on each quadrilateral face so that their off-edge diagonal entries cancel, we obtain an explicit real $8$-column width-$3$ factorization arising from a positive-weighted rank-one decomposition in $\Q(\sqrt{3})$, proving $\frank_3^{\R}(W W^\top) = \frank_3^{\C}(W W^\top) = \frank_3^{\F}(L(Q_3)) = 8$. Extending this face-cancellation mechanism via a one-dimensional M\"obius fixed-point theorem on $[-1,0]$, we prove that for every $m \ge 3$ and every assignment of $3m$ arbitrary positive edge weights on the circular ladder $C_m \boxprod K_2$, the weighted Laplacian satisfies $\frank_3^{\F}(L_w(C_m \boxprod K_2)) \le 2m$. For all even $m = 2r \ge 4$, matching lower and upper bounds yield the exact identity
+\[
+  \frank_3^{\F}(L_w(C_{2r}\boxprod K_2)) = \frank_3^{\F}(W_w W_w^\top) = 4r \qquad (\F \in \{\R, \C\}).
+\]
+A closed-form algebraic deformation extends this exact equality to the shifted families $L(C_{2r}\boxprod K_2) + \delta I_{4r}$ and $W_{2r} W_{2r}^\top + \delta I_{4r}$ for every $r \ge 2$ and every $\delta \ge 0$, which are strictly positive definite whenever $\delta > 0$. The main rank bounds, equality theorems, positive-definiteness results, and $K_{2,q}$ sharpness families are machine-checked in Lean~4 with Mathlib ($4{,}011$ lines, zero \texttt{sorry}, standard axioms only), while an independent zero-floating-point Python script verifies the explicit closed-form $\Q(\sqrt{3})$ cube certificate and finite symbolic test suites.
+
+\medskip
+\noindent\textbf{Keywords:} Factor width; factor-width-$3$ rank; hypercube; circular ladder; bipartite graph; $K_{2,3}$-free graph; formal verification; Lean~4.
+
+\noindent\textbf{MSC (2020):} 15A23, 15B48, 05C50, 68V20.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+A real symmetric or complex Hermitian matrix $A \in \F^{n \times n}$ ($\F \in \{\R, \C\}$) has \emph{factor width at most $k$} (written $\fw^{\F}(A) \le k$) if it admits a factorization
+\begin{equation}\label{eq:fwk-def}
+  A = \sum_{j=1}^{m} v_j v_j^* = V V^*, \qquad |\supp(v_j)| \le k \quad (1 \le j \le m),
+\end{equation}
+for some integer $m \ge 0$ and vectors $v_1, \dots, v_m \in \F^n$, where $\supp(v) = \{i \in \{1,\dots,n\} : v_i \neq 0\}$ and $V = [v_1,\dots,v_m] \in \F^{n \times m}$. Introduced by Boman, Chen, Parekh, and Toledo~\cite{BCPT2005} as a hierarchy of inner approximations to the positive semidefinite cone, factor width has recently been refined quantitatively by Johnston, Moein, and Plosker~\cite{JMP2025} and Shaked-Monderer~\cite{SM2027} through the \emph{factor-width-$k$ rank}:
+\[
+  \frank_k^{\F}(A) \coloneqq \min\bigl\{ m \in \N : A \text{ admits a width-$k$ factorization~\eqref{eq:fwk-def} of length } m \text{ over } \F \bigr\},
+\]
+with the convention $\frank_k^{\F}(A) = \infty$ if $\fw^{\F}(A) > k$.
+
+For $k=2$, factor-width-$2$ matrices over $\F \in \{\R, \C\}$ coincide with Hermitian scaled diagonally dominant matrices with nonnegative diagonal, and their rank $\frank_2^{\F}(A)$ is well understood via edge-wise rank-$1$ decompositions~\cite{JMP2025,SM2027}. The first genuinely subtle regime is $k=3$. In a companion preprint~\cite{Wang2026DS}, we resolved Question~2 of Shaked-Monderer~\cite{SM2027} by proving that $\frank_3^{\F}$ is additive under direct sums while $\frank_k^{\F}$ fails direct-sum additivity for every $k \ge 4$.
+
+In Section~6, Example~2 of~\cite{SM2027}, Shaked-Monderer analyzed positive semidefinite matrices whose matrix graph is the $3$-cube $Q_3$ ($8$ vertices, $12$ edges, $3$-regular and bipartite). Let $W \in \{0,1\}^{8 \times 12}$ be the unsigned edge-vertex incidence matrix of $Q_3$, whose columns are $e_x + e_y$ for $\{x,y\} \in E(Q_3)$. Then $W W^\top = D(Q_3) + A(Q_3)$ is the signless Laplacian of $Q_3$, which has factor width $2$ and is diagonally similar via $\pm 1$ signs to the combinatorial Laplacian $L(Q_3) = D(Q_3) - A(Q_3)$. Since $Q_3$ is triangle-free, any column of support at most $3$ covers at most $2$ edges, yielding the naive covering lower bound $\frank_3^{\F}(A) \ge |E(Q_3)|/2 = 6$ noted in~\cite{JMP2025,SM2027}. Examining the possible factor widths ($2, 3, 4$) of positive semidefinite matrices with $G(A) = Q_3$, Shaked-Monderer constructed a $10$-column width-$3$ factorization of $W W^\top$ and posed two conjectures (numbered here for convenient reference):
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Factor-width-$2$ minimum conjecture:} when $\fw(A) = 2$ and $G(A) = Q_3$ (achieved by $A = W W^\top$), the minimum possible factor-width-$3$ rank is $10$ (in particular, $\frank_3(W W^\top) = 10$);
+  \item \emph{Factor-width-$3$ lower-bound conjecture:} in the case $\fw(A) = 3$ with $G(A) = Q_3$, every positive semidefinite matrix satisfies $\frank_3(A) \ge 8$.
+\end{enumerate}
+
+The purpose of this paper is to settle both conjectures completely---refuting~(i) and confirming~(ii) in the stronger form covering all factor widths over both $\R$ and $\C$---and to place both results into general structural theorems. In particular, the true minimum value of $\frank_3^{\F}(A)$ for $G(A) = Q_3$ is identically $8$ in both the factor-width-$2$ regime (achieved by $A = W W^\top$) and the factor-width-$3$ regime (achieved by the example in~\cite[Section~6, Example~2]{SM2027}).
+
+For a Hermitian matrix $A \in \F^{V \times V}$ (or any matrix with symmetric nonzero pattern), let $G(A) = (V, E)$ denote its simple undirected matrix graph, with edge $\{x,y\} \in E$ whenever $x \neq y$ and $A_{xy} \neq 0$, and let $o(G)$ denote the number of odd-degree vertices of $G$.
+
+\begin{theorem}[$\FF$-Parity Lower Bound for $K_{2,3}$-Free Bipartite Graphs]\label{thm:parity-lower}
+Let $G = (V, E)$ be a bipartite graph containing no $K_{2,3}$ subgraph, and let $A \in \F^{V \times V}$ ($\F \in \{\R, \C\}$) be a matrix with $G(A) = G$. If $A$ admits a width-$3$ factorization~\eqref{eq:fwk-def} of length $m$ over $\F$, then
+\begin{equation}\label{eq:parity-bound}
+  2|E(G)| + o(G) \le 4m, \qquad\text{and hence}\qquad
+  \frank_3^{\F}(A) \ge \left\lceil \frac{2|E(G)| + o(G)}{4} \right\rceil.
+\end{equation}
+Moreover, for any distinct-support width-$3$ factorization $A = \sum_{j=1}^{m'} v_j v_j^*$ containing $p$ pure columns (columns supported inside a single bipartition class), we have $2|E(G)| + o(G) + 2p \le 4m'$; in particular, any distinct-support factorization attaining equality $4m' = 2|E(G)| + o(G)$ satisfies $p = 0$.
+\end{theorem}
+
+For a $d$-dimensional hypercube $Q_d$, every vertex has degree $d$, $|E(Q_d)| = d\cdot 2^{d-1}$, and any two distinct vertices have either $2$ common neighbors (at Hamming distance $2$) or $0$ common neighbors, so $Q_d$ is bipartite and $K_{2,3}$-free. When $d \ge 3$ is odd, every vertex has odd degree, so $o(Q_d) = 2^d$, and Theorem~\ref{thm:parity-lower} improves the triangle-free edge-covering bound $\lceil |E(Q_d)|/2 \rceil = d\cdot 2^{d-2}$ by an additive $+2^{d-2}$ for every odd $d \ge 3$.
+
+\begin{corollary}[Cube $Q_3$ and Odd Hypercubes $Q_d$]\label{cor:odd-hypercubes}
+Let $d \ge 3$ be an odd integer, and let $A \in \F^{2^d \times 2^d}$ ($\F \in \{\R, \C\}$) satisfy $G(A) = Q_d$. Then
+\[
+  \frank_3^{\F}(A) \ge (d+1)2^{d-2}.
+\]
+In particular, for $d=3$, every matrix $A$ over $\R$ or $\C$ with $G(A) = Q_3$ satisfies $\frank_3^{\F}(A) \ge 8$, confirming conjecture~\textup{(ii)} of Shaked-Monderer~\cite[Section~6, Example~2]{SM2027} uniformly across all factor widths and both fields $\R$ and $\C$.
+\end{corollary}
+
+Next, we turn to upper bounds and exact values. For $m \ge 3$, let $C_m \boxprod K_2$ denote the circular ladder (prism graph) on $2m$ vertices $u_i, v_i$ ($i \in \Z_m$), with top-cycle edges $\{u_i, u_{i+1}\}$, bottom-cycle edges $\{v_i, v_{i+1}\}$, and rung edges $\{u_i, v_i\}$. Given strictly positive edge weights $\alpha_i, \beta_i, \gamma_i > 0$ ($i \in \Z_m$), let
+\begin{align*}
+  L_w(C_m \boxprod K_2) = \sum_{i \in \Z_m} \Bigl(
+    &\alpha_i (e_{u_i} - e_{u_{i+1}})(e_{u_i} - e_{u_{i+1}})^\top \\
+    &+ \beta_i (e_{v_i} - e_{v_{i+1}})(e_{v_i} - e_{v_{i+1}})^\top
+     + \gamma_i (e_{u_i} - e_{v_i})(e_{u_i} - e_{v_i})^\top \Bigr)
+\end{align*}
+be its weighted combinatorial Laplacian. Let $W_w \in \R^{2m \times 3m}$ denote the weighted unsigned edge-vertex incidence matrix whose column for edge $e = \{x,y\}$ of weight $w_e > 0$ is $\sqrt{w_e}\,(e_x + e_y)$, so that $W_w W_w^\top = \sum_{e=\{x,y\}} w_e (e_x + e_y)(e_x + e_y)^\top$ is the weighted signless Laplacian.
+
+\begin{theorem}[Arbitrary-Weight Circular Ladders and Disproof of $\frank_3(W W^\top)=10$]\label{thm:ladders}
+Let $m \ge 3$ and let $\alpha_i, \beta_i, \gamma_i > 0$ ($i \in \Z_m$) be arbitrary strictly positive edge weights on $C_m \boxprod K_2$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item $L_w(C_m \boxprod K_2)$ admits a real width-$3$ factorization of length $2m$; hence $\frank_3^{\F}(L_w(C_m \boxprod K_2)) \le 2m$ for $\F \in \{\R, \C\}$.
+  \item Whenever $m = 2r \ge 4$ is even ($r \ge 2$), both $L_w(C_{2r}\boxprod K_2)$ and $W_w W_w^\top$ satisfy the exact equality
+  \[
+    \frank_3^{\R}(L_w(C_{2r}\boxprod K_2)) = \frank_3^{\C}(L_w(C_{2r}\boxprod K_2)) = \frank_3^{\R}(W_w W_w^\top) = \frank_3^{\C}(W_w W_w^\top) = 4r.
+  \]
+  \item In particular, at $r = 2$ with unit weights $\alpha_i = \beta_i = \gamma_i = 1$ (where $C_4 \boxprod K_2 \cong Q_3$), the $8 \times 12$ unsigned edge-vertex incidence matrix $W$ of the $3$-cube satisfies
+  \[
+    \frank_3^{\R}(W W^\top) = \frank_3^{\C}(W W^\top) = \frank_3^{\R}(L(Q_3)) = \frank_3^{\C}(L(Q_3)) = 8 < 10,
+  \]
+  achieved by an explicit closed-form real width-$3$ factorization obtained from a weighted rank-one sum with positive weights and direction vectors in $\Q(\sqrt{3})$. This refutes conjecture~\textup{(i)} of Shaked-Monderer~\cite[Section~6, Example~2]{SM2027} and shows that the minimum $\frank_3^{\F}$ in the factor-width-$2$ regime for $Q_3$ is $8$.
+\end{enumerate}
+\end{theorem}
+
+The unit-weight Laplacians $L(C_{2r}\boxprod K_2)$ and $W_{2r} W_{2r}^\top$ are singular (of rank $4r-1$). For these unit-weight ladders, one might ask whether adding a positive scalar multiple of the identity to make the matrix strictly positive definite forces $\frank_3$ to jump above $4r$. Our next theorem answers this question in the negative.
+
+\begin{theorem}[Shifted Ladders and Strictly Positive Definite Family]\label{thm:pd-shift}
+Let $L(C_m \boxprod K_2)$ and $W_m W_m^\top$ denote the unit-weight Laplacian and signless Laplacian of $C_m \boxprod K_2$ ($m \ge 3$). For every $\delta \ge 0$, $L(C_m \boxprod K_2) + \delta I_{2m}$ admits an explicit closed-form real width-$3$ factorization of length $2m$. Consequently, for every $r \ge 2$ and every $\delta \ge 0$,
+\[
+  \frank_3^{\F}\bigl(L(C_{2r}\boxprod K_2) + \delta I_{4r}\bigr) = \frank_3^{\F}\bigl(W_{2r} W_{2r}^\top + \delta I_{4r}\bigr) = 4r \qquad (\F \in \{\R, \C\}).
+\]
+Moreover, whenever $\delta > 0$, both $L(C_{2r}\boxprod K_2) + \delta I_{4r}$ and $W_{2r} W_{2r}^\top + \delta I_{4r}$ are strictly positive definite over both $\R$ and $\C$.
+\end{theorem}
+
+Finally, we show that the $K_{2,3}$-free hypothesis in Theorem~\ref{thm:parity-lower} cannot be dropped, even for complete bipartite graphs $K_{2,q}$.
+
+\begin{proposition}[Sharpness of the $K_{2,3}$-Free Hypothesis]\label{prop:k2q-sharpness}
+For every odd integer $q \ge 3$, there exists an integer $(q+2) \times q$ matrix $V_q$ whose columns each have support size $3$ such that $A_q = V_q V_q^\top$ has matrix graph $G(A_q) = K_{2,q}$ (with $|E(K_{2,q})| = 2q$ and $o(K_{2,q}) = 2$) and satisfies
+\[
+  \frank_3^{\R}(A_q) = \frank_3^{\C}(A_q) = q < q + 1 = \left\lceil \frac{2|E(K_{2,q})| + o(K_{2,q})}{4} \right\rceil.
+\]
+\end{proposition}
+
+\section{Preliminaries and Distinct-Support Reduction}
+
+Throughout, $\F \in \{\R, \C\}$, $v^* = \bar{v}^\top$ denotes the conjugate transpose (or transpose when $\F = \R$), and for any Hermitian matrix $A \in \F^{V \times V}$, $G(A) = (V, E)$ denotes its simple undirected graph with $\{x,y\} \in E \iff x \neq y \text{ and } A_{xy} \neq 0$. Any matrix $A$ admitting a width-$k$ factorization $A = \sum_{j=1}^m v_j v_j^*$ is automatically Hermitian positive semidefinite.
+
+Two elementary invariance properties of $\frank_k^{\F}$ are used repeatedly:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Reindexing invariance:} for any permutation $\pi$ of $V$, $\frank_k^{\F}(P_\pi A P_\pi^\top) = \frank_k^{\F}(A)$.
+  \item \emph{Diagonal congruence invariance:} for any diagonal matrix $D = \diag(d_x)_{x \in V}$ with $d_x \in \F \setminus \{0\}$ for all $x \in V$, replacing $v_j$ by $D v_j$ preserves supports and gives $\frank_k^{\F}(D A D^*) = \frank_k^{\F}(A)$.
+\end{enumerate}
+
+In particular, if $G(A)$ is bipartite with bipartition $V = U \sqcup W$ and $D = \diag(d_x)$ with $d_x = +1$ for $x \in U$ and $d_x = -1$ for $x \in W$, then $D A D^\top$ flips the sign of every off-diagonal entry while leaving the diagonal untouched; hence $\frank_k^{\F}(L_w(G)) = \frank_k^{\F}(W_w W_w^\top)$ and $\frank_k^{\F}(L_w(G) + \delta I) = \frank_k^{\F}(W_w W_w^\top + \delta I)$ for every bipartite graph $G$.
+
+The first key ingredient of Theorem~\ref{thm:parity-lower} is Shaked-Monderer's distinct-support lemma~\cite[Lemma~1]{SM2027}, for which we include a short self-contained unitary-rotation proof valid uniformly over $\R$ and $\C$.
+
+\begin{lemma}[Distinct Nonempty Supports~\cite{SM2027}]\label{lem:distinct-support}
+Suppose $A \in \F^{V \times V}$ ($\F \in \{\R, \C\}$) admits a width-$k$ factorization $A = \sum_{j=1}^m v_j v_j^*$ of length $m$. Then $A$ admits a width-$k$ factorization $A = \sum_{j=1}^{m'} w_j w_j^*$ of length $m' \le m$ whose factors $w_1, \dots, w_{m'}$ are nonzero with pairwise distinct supports.
+\end{lemma}
+
+\begin{proof}
+Induct on the total support sum $S(v_1,\dots,v_m) \coloneqq \sum_{j=1}^m |\supp(v_j)| \in \N$. If two distinct indices $a \neq b$ have equal nonempty supports $\supp(v_a) = \supp(v_b) \neq \emptyset$, choose $i_0 \in \supp(v_a)$, set $r = \sqrt{|v_{a,i_0}|^2 + |v_{b,i_0}|^2} > 0$, and define
+\[
+  w_a \coloneqq \frac{1}{r}\bigl(\overline{v_{a,i_0}}\, v_a + \overline{v_{b,i_0}}\, v_b\bigr), \qquad
+  w_b \coloneqq \frac{1}{r}\bigl(v_{b,i_0}\, v_a - v_{a,i_0}\, v_b\bigr).
+\]
+A direct expansion shows $w_a w_a^* + w_b w_b^* = v_a v_a^* + v_b v_b^*$, while $\supp(w_a) \subseteq \supp(v_a)$ and $w_{b,i_0} = 0$, so $\supp(w_b) \subseteq \supp(v_a) \setminus \{i_0\}$. Thus both vectors still have support size at most $k$, while replacing $(v_a, v_b)$ by $(w_a, w_b)$ strictly decreases $S$ without increasing $m$; applying the induction hypothesis yields the desired factorization. Otherwise, no two distinct nonempty columns share the same support, and deleting all zero columns produces a factorization of length $m' \le m$ with pairwise distinct nonempty supports.
+\end{proof}
+
+\section{The \texorpdfstring{$\FF$}{F2}-Parity Lower Bound for \texorpdfstring{$K_{2,3}$}{K\_\{2,3\}}-Free Bipartite Graphs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:parity-lower}]
+Let $V = V_0 \sqcup V_1$ be the bipartition of $G = G(A)$, and orient each edge $e \in E(G)$ from $V_0$ to $V_1$ so that $E(G) \subseteq V_0 \times V_1$. We first prove the sharpened inequality for any distinct-support width-$3$ factorization $A = \sum_{j=1}^{m'} v_j v_j^*$ (whose existence with $m' \le m$ is guaranteed by Lemma~\ref{lem:distinct-support}); note that this representation automatically makes $A$ Hermitian.
+
+For each column $j \in \{1,\dots,m'\}$, decompose its support by bipartition class:
+\[
+  F_j \coloneqq \supp(v_j) \cap V_0, \qquad T_j \coloneqq \supp(v_j) \cap V_1, \qquad C_j \coloneqq F_j \times T_j.
+\]
+Since $|F_j| + |T_j| = |\supp(v_j)| \le 3$, the number of cross-part pairs $|C_j| = |F_j|\cdot |T_j|$ belongs to $\{0, 1, 2\}$. Partition $\{1,\dots,m'\}$ into three column types:
+\begin{itemize}[leftmargin=2em]
+  \item $P \coloneqq \{j : |C_j| = 0\}$ (\emph{pure columns}, supported entirely in $V_0$ or entirely in $V_1$), $p = |P|$;
+  \item $S \coloneqq \{j : |C_j| = 1\}$ (\emph{single-edge columns}, with $|F_j| = |T_j| = 1$), $s = |S|$;
+  \item $T \coloneqq \{j : |C_j| = 2\}$ (\emph{two-edge columns}, with $\{|F_j|, |T_j|\} = \{2, 1\}$), $t = |T|$.
+\end{itemize}
+Clearly $m' = p + s + t$. Consider the global incidence set $\mathcal{I} \coloneqq \{(j, e) : 1 \le j \le m',\, e \in C_j\}$, which has cardinality
+\[
+  |\mathcal{I}| = s + 2t = 2m' - 2p - s.
+\]
+Because $A = \sum_{j=1}^{m'} v_j v_j^*$, every edge $e = (x, y) \in E(G)$ satisfies $A_{xy} \neq 0$, so there exists at least one column $j(e)$ with $v_{j(e),x}\overline{v_{j(e),y}} \neq 0$, i.e., $e \in C_{j(e)}$. Choosing one such column $j(e)$ for each $e \in E(G)$ defines an injective subset $\mathcal{I}_{\mathrm{base}} \coloneqq \{(j(e), e) : e \in E(G)\} \subseteq \mathcal{I}$ of size $|E(G)|$. Let $\mathcal{I}_{\mathrm{rem}} \coloneqq \mathcal{I} \setminus \mathcal{I}_{\mathrm{base}}$ be the set of excess incidences and set $r \coloneqq |\mathcal{I}_{\mathrm{rem}}|$. Then $|\mathcal{I}| = |E(G)| + r$, yielding the exact counting identity
+\begin{equation}\label{eq:counting-star}
+  2m' = |E(G)| + 2p + s + r.
+\end{equation}
+
+We now work in the $\FF$-vector space $\FF^V$, denoting by $\mathbf{1}_X \in \FF^V$ the indicator vector of a subset $X \subseteq V$ and by $\wt(f) = |\{x \in V : f(x) \neq 0\}|$ the Hamming weight. For any $e = (x,y) \in V_0 \times V_1$, write $\chi(e) \coloneqq \mathbf{1}_{\{x,y\}} = \mathbf{1}_{\{x\}} + \mathbf{1}_{\{y\}} \in \FF^V$. Note that $\wt(\chi(e)) \le 2$, and the degree-parity vector $d \in \FF^V$ defined by $d(x) \coloneqq \deg_G(x) \bmod 2$ satisfies $\wt(d) = o(G)$ and
+\[
+  d = \sum_{e \in E(G)} \chi(e) = \sum_{(j,e) \in \mathcal{I}_{\mathrm{base}}} \chi(e).
+\]
+Consequently, in $\FF^V$,
+\begin{equation}\label{eq:inc-split-1}
+  \sum_{(j,e) \in \mathcal{I}} \chi(e) = d + \sum_{(j,e) \in \mathcal{I}_{\mathrm{rem}}} \chi(e).
+\end{equation}
+
+On the other hand, we evaluate the left-hand side of~\eqref{eq:inc-split-1} column by column. Pure columns $j \in P$ contribute $0$. Each $j \in S$ has a unique cross pair $e_j \in C_j$ and contributes $\chi(e_j)$. Each $j \in T$ has support of the form $\{a, b, c\}$ where $a \neq b$ lie in the same bipartition class and $c$ lies in the opposite class; set $\pi(j) \coloneqq \{a,b\}$ (the \emph{same-part pair} of $j$) and $c(j) \coloneqq c$ (its \emph{opposite vertex}). Then the two cross pairs in $C_j$ share $c(j)$, so in $\FF^V$ the vertex $c(j)$ cancels:
+\[
+  \sum_{e \in C_j} \chi(e) = (\mathbf{1}_{\{a\}} + \mathbf{1}_{\{c\}}) + (\mathbf{1}_{\{b\}} + \mathbf{1}_{\{c\}}) = \mathbf{1}_{\{a,b\}} = \mathbf{1}_{\pi(j)}.
+\]
+Grouping the columns $j \in T$ by their same-part pair $f = \pi(j)$, let $\mathcal{G}(f) \coloneqq \{j \in T : \pi(j) = f\}$. Every pair $f$ with $|\mathcal{G}(f)|$ even cancels identically in $\FF^V$, leaving only
+\[
+  \mathcal{O}_1 \coloneqq \{f : |\mathcal{G}(f)| = 1\} \qquad\text{and}\qquad
+  \mathcal{O}_3 \coloneqq \{f : |\mathcal{G}(f)| \text{ is odd and } |\mathcal{G}(f)| \ge 3\}.
+\]
+Thus
+\begin{equation}\label{eq:inc-split-2}
+  \sum_{(j,e) \in \mathcal{I}} \chi(e)
+  = \sum_{j \in S} \chi(e_j) + \sum_{f \in \mathcal{O}_1} \mathbf{1}_f + \sum_{f \in \mathcal{O}_3} \mathbf{1}_f.
+\end{equation}
+
+We now control the two residual sums over $\mathcal{O}_1$ and $\mathcal{O}_3$ via two structural claims:
+
+\medskip
+\noindent\textbf{Claim 1 (Pure-column cancellation of $\mathcal{O}_1$).}
+\emph{For every $f = \{a,b\} \in \mathcal{O}_1$, there exists a pure column $P(f) \in P$ such that $f \subseteq \supp(v_{P(f)})$. Consequently,}
+\[
+  \wt\!\left(\sum_{f \in \mathcal{O}_1} \mathbf{1}_f\right) \le 2p.
+\]
+\emph{Proof of Claim 1.} Let $\mathcal{G}(f) = \{j_0\}$. Since $a, b$ lie in the same bipartition class and $G(A)$ is bipartite, $A_{ab} = 0$. Yet column $j_0$ contributes $v_{j_0,a}\overline{v_{j_0,b}} \neq 0$ to $A_{ab} = \sum_{j=1}^{m'} v_{j,a}\overline{v_{j,b}}$, so some other column $j_1 \neq j_0$ must satisfy $\{a, b\} \subseteq \supp(v_{j_1})$. Column $j_1$ cannot lie in $S$ (since $|F_{j_1}| = |T_{j_1}| = 1$ prevents two same-color vertices in $\supp(v_{j_1})$), and cannot lie in $T$ (since then $\pi(j_1) = \{a, b\} = f$, contradicting $\mathcal{G}(f) = \{j_0\}$). Hence $j_1 \in P$. Setting $P(f) \coloneqq j_1$ partitions $\mathcal{O}_1$ into fibers $\mathcal{O}_1(j) \coloneqq \{f \in \mathcal{O}_1 : P(f) = j\}$ over $j \in P$. For each $j \in P$, the fiber sum $h_j \coloneqq \sum_{f \in \mathcal{O}_1(j)} \mathbf{1}_f \in \FF^V$ is supported inside $\supp(v_j)$ (of size at most $3$) and has even total coordinate sum $\sum_{x \in V} h_j(x) = 0 \in \FF$ (since every $\mathbf{1}_f$ has weight $2$). A vector in $\FF^V$ supported on at most $3$ coordinates with even weight has Hamming weight at most $2$, so $\wt(h_j) \le 2$. By subadditivity of Hamming weight, $\wt(\sum_{f \in \mathcal{O}_1} \mathbf{1}_f) \le \sum_{j \in P} \wt(h_j) \le 2p$. \hfill$\triangle$
+
+\medskip
+\noindent\textbf{Claim 2 ($K_{2,3}$-free pairing of $\mathcal{O}_3$ into $\mathcal{I}_{\mathrm{rem}}$).}
+\emph{There exists an injective map $\phi : \mathcal{O}_3 \to \mathcal{I}_{\mathrm{rem}}$ such that for every $f \in \mathcal{O}_3$, writing $\phi(f) = (j_f, e_f)$, the pair $e_f$ shares an endpoint with $f$; hence $\wt(\mathbf{1}_f + \chi(e_f)) \le 2$.}
+
+\emph{Proof of Claim 2.} Fix $f = \{a, b\} \in \mathcal{O}_3$, so $|\mathcal{G}(f)| \ge 3$. For every $j \in \mathcal{G}(f)$, we have $\supp(v_j) = \{a, b, c(j)\}$ with $c(j)$ in the opposite bipartition class from $a, b$. Because the supports $\supp(v_j)$ are pairwise distinct, the vertices $\{c(j) : j \in \mathcal{G}(f)\}$ are at least $3$ pairwise distinct opposite-class vertices. Since $G(A)$ is $K_{2,3}$-free, $a$ and $b$ have at most $2$ common neighbors in $G(A)$. Hence there exists $j_f \in \mathcal{G}(f)$ such that either $A_{a,c(j_f)} = 0$ or $A_{b,c(j_f)} = 0$. Letting $e_f \in C_{j_f}$ be the corresponding non-edge cross pair (joining $c(j_f)$ with $a$ or with $b$), we have $e_f \notin E(G)$, so $(j_f, e_f) \in \mathcal{I} \setminus \mathcal{I}_{\mathrm{base}} = \mathcal{I}_{\mathrm{rem}}$. Moreover $\pi(j_f) = f$, so $\phi(f) \coloneqq (j_f, e_f)$ uniquely recovers $f$ from its first coordinate $j_f$ and is therefore injective. Finally, because $e_f$ shares one endpoint with $f = \{a,b\}$, the common vertex cancels in $\mathbf{1}_f + \chi(e_f) \in \FF^V$, leaving the indicator of at most two vertices, so $\wt(\mathbf{1}_f + \chi(e_f)) \le 2$. \hfill$\triangle$
+
+\medskip
+Combining~\eqref{eq:inc-split-1} and~\eqref{eq:inc-split-2} in $\FF^V$ (adding $\sum_{(j,e) \in \mathcal{I}_{\mathrm{rem}}} \chi(e)$ to both sides) and splitting $\mathcal{I}_{\mathrm{rem}} = \phi(\mathcal{O}_3) \sqcup \mathcal{I}_{\mathrm{unp}}$ into paired and unpaired excess incidences yields
+\[
+  d = \sum_{j \in S} \chi(e_j) + \sum_{f \in \mathcal{O}_1} \mathbf{1}_f + \sum_{f \in \mathcal{O}_3} \bigl(\mathbf{1}_f + \chi(e_f)\bigr) + \sum_{(j,e) \in \mathcal{I}_{\mathrm{unp}}} \chi(e).
+\]
+Taking Hamming weights and applying Claims~1 and~2 together with $|\mathcal{O}_3| + |\mathcal{I}_{\mathrm{unp}}| = |\mathcal{I}_{\mathrm{rem}}| = r$, we obtain
+\[
+  o(G) = \wt(d) \le 2s + 2p + 2|\mathcal{O}_3| + 2|\mathcal{I}_{\mathrm{unp}}| = 2s + 2p + 2r.
+\]
+Combining this with twice the counting identity~\eqref{eq:counting-star} ($4m' = 2|E(G)| + 4p + 2s + 2r$) yields
+\[
+  2|E(G)| + o(G) + 2p \le 2|E(G)| + (2s + 2p + 2r) + 2p = 4m' \le 4m.
+\]
+In particular, $2|E(G)| + o(G) \le 4m$, giving~\eqref{eq:parity-bound}, and equality $4m' = 2|E(G)| + o(G)$ forces $p = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:odd-hypercubes}]
+Identify the vertices of $Q_d$ with $\{0,1\}^d$, where two vertices are adjacent iff they differ in exactly one coordinate. The coordinate-sum parity $x \mapsto \sum_{i=1}^d x_i \bmod 2$ bipartitions $Q_d$. Every vertex has degree $d$, so $|E(Q_d)| = d\cdot 2^{d-1}$ and, since $d$ is odd, $o(Q_d) = 2^d$. If $a \neq b \in \{0,1\}^d$ have the same parity, their Hamming distance is even; if it equals $2$ (differing at coordinates $i_1, i_2$), any common neighbor must flip exactly one of $\{i_1, i_2\}$ from $a$, giving at most $2$ common neighbors; if their Hamming distance is $\ge 4$, they have no common neighbor. Hence $Q_d$ is $K_{2,3}$-free. Substituting $|E(Q_d)| = d\cdot 2^{d-1}$ and $o(Q_d) = 2^d$ into~\eqref{eq:parity-bound} gives
+\[
+  4\frank_3^{\F}(A) \ge 2\bigl(d\cdot 2^{d-1}\bigr) + 2^d = (d+1)2^d = 4(d+1)2^{d-2},
+\]
+so $\frank_3^{\F}(A) \ge (d+1)2^{d-2}$. Setting $d=3$ gives $\frank_3^{\F}(A) \ge 4 \cdot 2 = 8$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:k2q-sharpness}]
+Fix an odd integer $q \ge 3$ and label the vertices of $K_{2,q}$ by $\{0, 1\} \sqcup \{2, \dots, q+1\}$. Define the $(q+2) \times q$ integer matrix $V_q = [v_1, \dots, v_q]$ by
+\[
+  v_j = e_0 + e_1 + e_{j+1} \quad (1 \le j \le q-1), \qquad
+  v_q = e_0 - (q-1)e_1 + e_{q+1}.
+\]
+Each column has support size $3$, so $\frank_3^{\F}(A_q) \le q$ for $A_q \coloneqq V_q V_q^\top$ over both $\R$ and $\C$. Computing $A_q$ explicitly gives:
+\begin{itemize}[leftmargin=2em]
+  \item $(A_q)_{0,1} = (q-1)\cdot 1 - (q-1) = 0$;
+  \item $(A_q)_{0, j+1} = 1 \neq 0$ for $1 \le j \le q$, $(A_q)_{1, j+1} = 1 \neq 0$ for $1 \le j \le q-1$, and $(A_q)_{1, q+1} = -(q-1) \neq 0$;
+  \item $(A_q)_{i, i'} = 0$ for all distinct $i, i' \in \{2, \dots, q+1\}$.
+\end{itemize}
+Thus $G(A_q) = K_{2,q}$, which has $|E| = 2q$ edges and $o(K_{2,q}) = 2$ odd-degree vertices (namely $0$ and $1$, each of odd degree $q$). On the other hand, because $K_{2,q}$ is bipartite, every width-$3$ column has at most $2$ cross-part pairs, so $|E(K_{2,q})| \le 2m$ for any width-$3$ factorization of length $m$ (alternatively, the principal leaf block is $I_q$, so $\operatorname{rank}(A_q) \ge q$), giving $\frank_3^{\F}(A_q) \ge q$. Hence $\frank_3^{\R}(A_q) = \frank_3^{\C}(A_q) = q < q+1 = \lceil (2|E|+o)/4 \rceil$. For the minimal case $q=3$ ($K_{2,3}$),
+\[
+  V_3 = \begin{bmatrix}
+    1 & 1 & 1 \\
+    1 & 1 & -2 \\
+    1 & 0 & 0 \\
+    0 & 1 & 0 \\
+    0 & 0 & 1
+  \end{bmatrix}, \qquad
+  A_3 = V_3 V_3^\top = \begin{bmatrix}
+    3 & 0 & 1 & 1 & 1 \\
+    0 & 6 & 1 & 1 & -2 \\
+    1 & 1 & 1 & 0 & 0 \\
+    1 & 1 & 0 & 1 & 0 \\
+    1 & -2 & 0 & 0 & 1
+  \end{bmatrix}. \qedhere
+\]
+\end{proof}
+
+\section{Circular Ladders, the Cube \texorpdfstring{$Q_3$}{Q3}, and the 1D M\"obius Construction}
+
+For $Q_3$ ($|E| = 12$, $o = 8$), Theorem~\ref{thm:parity-lower} implies that any distinct-support width-$3$ factorization of length $m' = 8$ must satisfy $p = 0$ and, by~\eqref{eq:counting-star}, $s + r = 4$. Motivated by this equality budget, we seek a symmetric factorization with $s = 0$ and $t = 8$ (hence $r = 4$): viewing $Q_3 \cong C_4 \boxprod K_2$, we place two opposing ``L-shaped'' width-$3$ vectors $p_i, q_i$ on each of the $4$ quadrilateral side faces $(u_i, u_{i+1}, v_{i+1}, v_i)$, supported on $\{u_i, u_{i+1}, v_i\}$ and $\{v_i, v_{i+1}, u_{i+1}\}$, respectively (Figure~\ref{fig:ladder-face}). In this configuration, the $16$ cross incidences cover the $8$ cycle edges once each and the $4$ rungs twice each ($16 = 8 + 2\cdot 4$, matching $r = 4$), while the two vectors on face $i$ share the same-part diagonal $\{u_{i+1}, v_i\}$ and cancel its off-edge entry identically.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05, every node/.style={font=\small}]
+  % Left panel: single quadrilateral face with opposing L-triples
+  \begin{scope}[xshift=-3.8cm]
+    \node[font=\bfseries\small] at (1.5, 2.75) {Face $i$ Cancellation ($C_m \boxprod K_2$)};
+    \coordinate (ui) at (0,2);
+    \coordinate (ui1) at (3,2);
+    \coordinate (vi) at (0,0);
+    \coordinate (vi1) at (3,0);
+
+    % Shaded L-supports
+    \fill[blue!10, rounded corners=4pt] (-0.28,2.28) -- (3.25,2.28) -- (3.25,1.72) -- (0.28,1.72) -- (0.28,-0.25) -- (-0.28,-0.25) -- cycle;
+    \fill[orange!14, rounded corners=4pt] (3.28,-0.28) -- (-0.25,-0.28) -- (-0.25,0.28) -- (2.72,0.28) -- (2.72,2.25) -- (3.28,2.25) -- cycle;
+
+    % Face edges
+    \draw[thick] (ui) -- node[above=2pt] {$\alpha_i$} (ui1);
+    \draw[thick] (vi) -- node[below=2pt] {$\beta_i$} (vi1);
+    \draw[thick] (ui) -- node[left=2pt] {$\gamma_i$} (vi);
+    \draw[thick] (ui1) -- node[right=2pt] {$\gamma_{i+1}$} (vi1);
+
+    % Cancelled diagonal
+    \draw[dashed, red!75!black, thick] (vi) -- node[sloped, fill=white, inner sep=1.8pt, font=\scriptsize] {$\frac{\alpha_i a_i}{1+a_i} + \frac{\beta_i b_i}{1+b_i} = 0$} (ui1);
+
+    % Vertices
+    \foreach \pt/\lbl/\pos in {ui/$u_i$/above left, ui1/$u_{i+1}$/above right, vi/$v_i$/below left, vi1/$v_{i+1}$/below right}{
+      \fill[black] (\pt) circle (2.3pt);
+      \node[\pos] at (\pt) {\lbl};
+    }
+
+    % Legend cleanly below the quadrilateral (zero overlap)
+    \fill[blue!15, draw=blue!65!black, rounded corners=2pt] (-0.25,-0.98) rectangle (0.05,-0.76);
+    \node[anchor=west, blue!65!black, font=\scriptsize] at (0.12, -0.87) {$p_i$: support $\{u_i, u_{i+1}, v_i\}$};
+    \fill[orange!20, draw=orange!70!black, rounded corners=2pt] (-0.25,-1.35) rectangle (0.05,-1.13);
+    \node[anchor=west, orange!70!black, font=\scriptsize] at (0.12, -1.24) {$q_i$: support $\{v_i, v_{i+1}, u_{i+1}\}$};
+  \end{scope}
+
+  % Right panel: 3-cube Q_3 = C_4 x K_2
+  \begin{scope}[xshift=2.8cm, yshift=-0.15cm]
+    \node[font=\bfseries\small] at (1.5, 2.9) {Cube $Q_3 \cong C_4 \boxprod K_2$ ($8$ columns)};
+    % Outer square (top cycle u_0..u_3)
+    \coordinate (u0) at (0,2.2);
+    \coordinate (u1) at (3,2.2);
+    \coordinate (u2) at (3,0);
+    \coordinate (u3) at (0,0);
+    % Inner square (bottom cycle v_0..v_3)
+    \coordinate (v0) at (0.75,1.65);
+    \coordinate (v1) at (2.25,1.65);
+    \coordinate (v2) at (2.25,0.55);
+    \coordinate (v3) at (0.75,0.55);
+
+    % Edges
+    \draw[thick] (u0) -- (u1) -- (u2) -- (u3) -- cycle;
+    \draw[thick] (v0) -- (v1) -- (v2) -- (v3) -- cycle;
+    \draw[thick] (u0) -- (v0) (u1) -- (v1) (u2) -- (v2) (u3) -- (v3);
+
+    % Four cancelled face diagonals (one per side face)
+    \draw[dashed, red!75!black] (v0) -- (u1) (v1) -- (u2) (v2) -- (u3) (v3) -- (u0);
+
+    % Bipartite coloring of vertices
+    \foreach \pt/\lbl/\pos in {u0/$u_0$/above left, u2/$u_2$/below right, v1/$v_1$/below left, v3/$v_3$/above right}{
+      \fill[blue!75!black] (\pt) circle (2.6pt);
+      \node[\pos, font=\scriptsize] at (\pt) {\lbl};
+    }
+    \foreach \pt/\lbl/\pos in {u1/$u_1$/above right, u3/$u_3$/below left, v0/$v_0$/below right, v2/$v_2$/above left}{
+      \draw[draw=blue!75!black, fill=white, thick] (\pt) circle (2.6pt);
+      \node[\pos, font=\scriptsize] at (\pt) {\lbl};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: on each quadrilateral face $i$ of $C_m \boxprod K_2$, two width-$3$ vectors $p_i$ and $q_i$ generate the top edge $\alpha_i$, bottom edge $\beta_i$, split the rungs $\gamma_i, \gamma_{i+1}$, and cancel identically across the dashed face diagonal $\{u_{i+1}, v_i\}$. Right: the $3$-cube $Q_3 \cong C_4 \boxprod K_2$ with its bipartition (filled vs.\ hollow vertices) and the $4$ cancelled side-face diagonals, yielding $\frank_3^{\F}(L(Q_3)) = \frank_3^{\F}(W W^\top) = 8$.}\label{fig:ladder-face}
+\end{figure}
+
+This face-cancellation system closes up around the entire $m$-cycle for every $m \ge 3$ and every choice of $3m$ arbitrary positive edge weights via a one-dimensional M\"obius fixed-point argument.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ladders}]
+\textbf{Part~(a).} Fix $m \ge 3$ and positive edge weights $\alpha_i, \beta_i, \gamma_i > 0$ ($i \in \Z_m$). For each $i \in \Z_m$, define the real-valued map $T_i : [-1, 0] \to \R$ by
+\[
+  a_i(b) \coloneqq \frac{\gamma_i - \beta_{i-1} b}{\alpha_i}, \qquad
+  x_i(b) \coloneqq \frac{\alpha_i a_i(b)}{1 + a_i(b)}, \qquad
+  T_i(b) \coloneqq -\frac{x_i(b)}{\beta_i + x_i(b)}.
+\]
+For every $b \in [-1, 0]$, we have $-\beta_{i-1} b \ge 0$, so $\gamma_i - \beta_{i-1} b \ge \gamma_i > 0$, hence $a_i(b) > 0$, $1 + a_i(b) > 1$, $x_i(b) > 0$, and $\beta_i + x_i(b) > x_i(b) > 0$. Therefore:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $T_i$ maps $[-1, 0]$ strictly into the open interval $(-1, 0)$;
+  \item $T_i$ is continuous on $[-1, 0]$ (all denominators remain strictly positive).
+\end{enumerate}
+Hence the $m$-fold composition $F \coloneqq T_{m-1} \circ \dots \circ T_1 \circ T_0 : [-1, 0] \to (-1, 0)$ is continuous and satisfies $g(b) \coloneqq F(b) - b$ with
+\[
+  g(-1) = F(-1) + 1 > 0 \qquad\text{and}\qquad g(0) = F(0) < 0.
+\]
+By the Intermediate Value Theorem, there exists $b^* \in (-1, 0)$ with $F(b^*) = b^*$. Defining $b_i \coloneqq (T_i \circ \dots \circ T_0)(b^*) \in (-1, 0)$ for $i = 0, \dots, m-1$ (so $b_{m-1} = F(b^*) = b^*$) and $a_i \coloneqq (\gamma_i - \beta_{i-1} b_{i-1}) / \alpha_i > 0$ for all $i \in \Z_m$, we obtain cyclic parameters $(a_i, b_i)_{i \in \Z_m}$ satisfying, for every $i \in \Z_m$:
+\begin{equation}\label{eq:mobius-eqs}
+  a_i > 0, \qquad -1 < b_i < 0, \qquad
+  \alpha_i a_i + \beta_{i-1} b_{i-1} = \gamma_i, \qquad
+  \frac{\alpha_i a_i}{1 + a_i} + \frac{\beta_i b_i}{1 + b_i} = 0.
+\end{equation}
+
+Since $1 + a_i > 0$ and $1 + b_i > 0$, the real square roots $r_i \coloneqq \sqrt{\alpha_i / (1 + a_i)}$ and $s_i \coloneqq \sqrt{\beta_i / (1 + b_i)}$ are well defined. For each $i \in \Z_m$, define two width-$3$ vectors in $\R^{2m}$:
+\begin{align*}
+  p_i &\coloneqq r_i \bigl((1 + a_i) e_{u_i} - e_{u_{i+1}} - a_i e_{v_i}\bigr), \\
+  q_i &\coloneqq s_i \bigl(-e_{v_i} + (1 + b_i) e_{v_{i+1}} - b_i e_{u_{i+1}}\bigr).
+\end{align*}
+We verify every entry of $M \coloneqq \sum_{i \in \Z_m} (p_i p_i^\top + q_i q_i^\top)$ using $m \ge 3$ (so $i-1, i, i+1$ are distinct in $\Z_m$):
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Top edges $\{u_i, u_{i+1}\}$:} only $p_i$ is nonzero on both vertices, giving $-r_i^2(1+a_i) = -\alpha_i$.
+  \item \emph{Bottom edges $\{v_i, v_{i+1}\}$:} only $q_i$ is nonzero on both vertices, giving $-s_i^2(1+b_i) = -\beta_i$.
+  \item \emph{Rungs $\{u_i, v_i\}$:} only $p_i$ and $q_{i-1}$ contribute, giving $-r_i^2(1+a_i)a_i - s_{i-1}^2(1+b_{i-1})b_{i-1} = -(\alpha_i a_i + \beta_{i-1} b_{i-1}) = -\gamma_i$ by~\eqref{eq:mobius-eqs}.
+  \item \emph{Face diagonals $\{u_{i+1}, v_i\}$:} only $p_i$ and $q_i$ contribute, giving $r_i^2 a_i + s_i^2 b_i = \frac{\alpha_i a_i}{1+a_i} + \frac{\beta_i b_i}{1+b_i} = 0$ by~\eqref{eq:mobius-eqs}.
+  \item \emph{All other off-diagonal pairs:} zero in every summand.
+  \item \emph{Diagonal $(u_i, u_i)$:} $p_i$, $p_{i-1}$, and $q_{i-1}$ contribute
+  \[
+    \alpha_i(1+a_i) + \frac{\alpha_{i-1}}{1+a_{i-1}} + \frac{\beta_{i-1} b_{i-1}^2}{1+b_{i-1}}.
+  \]
+  Using $\frac{b^2}{1+b} = b - \frac{b}{1+b}$ and~\eqref{eq:mobius-eqs} at $i-1$, we have $\frac{\beta_{i-1} b_{i-1}^2}{1+b_{i-1}} = \beta_{i-1} b_{i-1} + \frac{\alpha_{i-1} a_{i-1}}{1+a_{i-1}}$, so the last two terms simplify to $\alpha_{i-1} + \beta_{i-1} b_{i-1}$, and the total equals $\alpha_i + \alpha_{i-1} + (\alpha_i a_i + \beta_{i-1} b_{i-1}) = \alpha_i + \alpha_{i-1} + \gamma_i$.
+  \item \emph{Diagonal $(v_i, v_i)$:} $p_i$, $q_i$, and $q_{i-1}$ contribute
+  \[
+    \frac{\alpha_i a_i^2}{1+a_i} + \frac{\beta_i}{1+b_i} + \beta_{i-1}(1+b_{i-1})
+    = \left(\alpha_i a_i - \frac{\alpha_i a_i}{1+a_i}\right) + \frac{\beta_i}{1+b_i} + \beta_{i-1} + \beta_{i-1} b_{i-1}.
+  \]
+  By~\eqref{eq:mobius-eqs}, $-\frac{\alpha_i a_i}{1+a_i} + \frac{\beta_i}{1+b_i} = \frac{\beta_i(1+b_i)}{1+b_i} = \beta_i$, leaving $\beta_i + \beta_{i-1} + \gamma_i$.
+\end{itemize}
+Hence $M = L_w(C_m \boxprod K_2)$, establishing a real width-$3$ factorization of length $2m$ (which also holds over $\C$).
+
+\medskip
+\noindent\textbf{Part~(b).} Assume $m = 2r \ge 4$. Then $C_{2r} \boxprod K_2$ is bipartite with coloring $u_i \mapsto i \bmod 2$, $v_i \mapsto (i+1) \bmod 2$. It is $3$-regular on $4r$ vertices, so $|E| = 6r$ and $o = 4r$. Moreover, $C_{2r}\boxprod K_2$ is $K_{2,3}$-free: two distinct top vertices $u_i, u_j$ have distinct bottom neighbors $v_i \neq v_j$, so their common neighbors lie in $\{u_{i+1}, u_{i-1}\}$ (at most $2$); symmetrically for two bottom vertices; and for a top vertex $u_i$ and a bottom vertex $v_j$, any common neighbor in the top cycle must equal $u_j$ and any common neighbor in the bottom cycle must equal $v_i$ (at most $2$). Since all weights are strictly positive, $G(L_w(C_{2r}\boxprod K_2)) = G(W_w W_w^\top) = C_{2r}\boxprod K_2$, so Theorem~\ref{thm:parity-lower} gives
+\[
+  4\frank_3^{\F}(L_w(C_{2r}\boxprod K_2)) \ge 2(6r) + 4r = 16r \implies \frank_3^{\F}(L_w(C_{2r}\boxprod K_2)) \ge 4r.
+\]
+Part~(a) supplies the matching upper bound $\le 4r$. Finally, diagonal sign switching via $D = \diag((-1)^{\mathrm{color}(x)})$ satisfies $D L_w(C_{2r}\boxprod K_2) D^\top = W_w W_w^\top$, so $\frank_3^{\F}(W_w W_w^\top) = \frank_3^{\F}(L_w(C_{2r}\boxprod K_2)) = 4r$.
+
+\medskip
+\noindent\textbf{Part~(c).} For homogeneous weights $\alpha_i \equiv \alpha$, $\beta_i \equiv \beta$, $\gamma_i \equiv \gamma > 0$, setting $u = \alpha a$ and $v = \beta b$ turns~\eqref{eq:mobius-eqs} into the single quadratic $u + v = \gamma$, $u v = -\frac{\alpha\beta\gamma}{\alpha+\beta}$, with explicit closed-form root
+\[
+  u = \frac{\gamma + \sqrt{\gamma^2 + \frac{4\alpha\beta\gamma}{\alpha+\beta}}}{2} > 0, \qquad
+  v = \frac{\gamma - \sqrt{\gamma^2 + \frac{4\alpha\beta\gamma}{\alpha+\beta}}}{2} \in (-\beta, 0).
+\]
+At $r=2$ and $\alpha = \beta = \gamma = 1$ ($C_4 \boxprod K_2 \cong Q_3$ via the $2$-bit Gray code), this specializes to
+\[
+  a = \frac{1+\sqrt{3}}{2}, \qquad b = \frac{1-\sqrt{3}}{2}, \qquad
+  1+a = \frac{3+\sqrt{3}}{2}, \qquad 1+b = \frac{3-\sqrt{3}}{2},
+\]
+with $a + b = 1$ and $\frac{a}{1+a} + \frac{b}{1+b} = \frac{\sqrt{3}}{3} + \bigl(-\frac{\sqrt{3}}{3}\bigr) = 0$. The resulting $8$ real width-$3$ columns $p_0, \dots, p_3, q_0, \dots, q_3$ satisfy $L(Q_3) = \sum_{i=0}^3 (p_i p_i^\top + q_i q_i^\top)$, and multiplying by the bipartition sign matrix $D = \diag(+1,-1,+1,-1,\,-1,+1,-1,+1)$ on $(u_0,u_1,u_2,u_3,v_0,v_1,v_2,v_3)$ gives the explicit $8$-column width-$3$ factorization of $W W^\top$:
+\begin{align*}
+  \tilde{p}_i &= \sqrt{\frac{2}{3+\sqrt{3}}}\,(-1)^i \Bigl(\frac{3+\sqrt{3}}{2}\,e_{u_i} + e_{u_{i+1}} + \frac{1+\sqrt{3}}{2}\,e_{v_i}\Bigr), \\
+  \tilde{q}_i &= \sqrt{\frac{2}{3-\sqrt{3}}}\,(-1)^i \Bigl(e_{v_i} + \frac{3-\sqrt{3}}{2}\,e_{v_{i+1}} + \frac{1-\sqrt{3}}{2}\,e_{u_{i+1}}\Bigr) \qquad (i \in \Z_4).
+\end{align*}
+Combined with Corollary~\ref{cor:odd-hypercubes}, this gives $\frank_3^{\R}(W W^\top) = \frank_3^{\C}(W W^\top) = 8 < 10$.
+\end{proof}
+
+\begin{remark}[Coefficient Field of the Normalized Columns]\label{rem:field}
+In the explicit $8$-column factorization of $L(Q_3)$ and $W W^\top$ above, each weighted rank-one summand $w_j z_j z_j^\top$ has positive weight $w_j \in \bigl\{\frac{2}{3+\sqrt{3}}, \frac{2}{3-\sqrt{3}}\bigr\} \subset \Q(\sqrt{3})_{>0}$ and direction vector $z_j \in \Q(\sqrt{3})^8$, so the Gram identity holds identically in $\Q(\sqrt{3})$. However, the normalized factor columns $\tilde{p}_i, \tilde{q}_i \in \R^8$ do \emph{not} lie in $\Q(\sqrt{3})^8$: the field norm $N_{\Q(\sqrt{3})/\Q}\bigl(\frac{2}{3\pm\sqrt{3}}\bigr) = \frac{2}{3}$ is not a rational square, so $\sqrt{\frac{2}{3\pm\sqrt{3}}} \notin \Q(\sqrt{3})$.
+\end{remark}
+
+\section{Shifted Ladders and Strictly Positive Definite Family}
+
+We now prove Theorem~\ref{thm:pd-shift} by introducing an explicit closed-form diagonal parameter into the opposing L-shaped triples.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pd-shift}]
+Fix $m \ge 3$ and $\delta \ge 0$, and set $s \coloneqq 3 + \delta \ge 3$. Since $s^2 \ge 9 > 1$, the discriminant $\Delta \coloneqq (s^2 - 1)(s^2 - 9) \ge 0$ is nonnegative, so
+\[
+  t \coloneqq \frac{(s^2 - 3) + \sqrt{(s^2 - 1)(s^2 - 9)}}{2}
+\]
+is real, satisfies $t \ge \frac{9 - 3}{2} = 3 > 1$, and solves the quadratic equation $t^2 - (s^2 - 3)t + s^2 = 0$. Rearranging this quadratic gives
+\begin{equation}\label{eq:pd-quad}
+  s^2 - t = \frac{4t}{t - 1} > 0.
+\end{equation}
+Set $d \coloneqq \sqrt{t} > 1$. By~\eqref{eq:pd-quad}, $d^2 = t < s^2$, so $0 < d < s$. Define
+\[
+  c_u \coloneqq \frac{s + d}{2} > 0, \qquad
+  c_v \coloneqq \frac{s - d}{2} > 0, \qquad
+  a \coloneqq \frac{c_u}{d}, \qquad
+  b \coloneqq -\frac{c_v}{d}.
+\]
+Then $c_u + c_v = s$, $c_u - c_v = d$, and by~\eqref{eq:pd-quad},
+\[
+  c_u c_v = \frac{s^2 - d^2}{4} = \frac{t}{t - 1} = 1 + \frac{1}{t - 1} = 1 + \frac{c_u c_v}{d^2}.
+\]
+Hence the three identities hold simultaneously:
+\begin{equation}\label{eq:pd-identities}
+  a + b = 1, \qquad
+  \frac{a}{c_u} + \frac{b}{c_v} = \frac{1}{d} - \frac{1}{d} = 0, \qquad
+  1 - ab = 1 + \frac{c_u c_v}{d^2} = c_u c_v.
+\end{equation}
+For each $i \in \Z_m$, define the two width-$3$ real vectors
+\[
+  p_i \coloneqq \frac{1}{\sqrt{c_u}}\bigl(c_u e_{u_i} - e_{u_{i+1}} - a e_{v_i}\bigr), \qquad
+  q_i \coloneqq \frac{1}{\sqrt{c_v}}\bigl(-e_{v_i} + c_v e_{v_{i+1}} - b e_{u_{i+1}}\bigr).
+\]
+Summing $p_i p_i^\top + q_i q_i^\top$ over $i \in \Z_m$ yields:
+\begin{itemize}[leftmargin=2em]
+  \item Top edge $(u_i, u_{i+1})$: $\frac{1}{c_u}(c_u)(-1) = -1$; bottom edge $(v_i, v_{i+1})$: $\frac{1}{c_v}(-1)(c_v) = -1$;
+  \item Rung $(u_i, v_i)$: $\frac{1}{c_u}(c_u)(-a) + \frac{1}{c_v}(-b)(c_v) = -(a+b) = -1$ by~\eqref{eq:pd-identities};
+  \item Face diagonal $(u_{i+1}, v_i)$: $\frac{a}{c_u} + \frac{b}{c_v} = 0$ by~\eqref{eq:pd-identities}; all other off-diagonals are $0$;
+  \item Diagonal $(u_i, u_i)$: $c_u + \frac{1}{c_u} + \frac{b^2}{c_v} = c_u + \frac{1}{c_u} + \frac{c_v}{d^2} = c_u + \frac{1 - ab}{c_u} = c_u + c_v = s = 3 + \delta$;
+  \item Diagonal $(v_i, v_i)$: $\frac{a^2}{c_u} + \frac{1}{c_v} + c_v = c_v + \frac{1 - ab}{c_v} = c_v + c_u = s = 3 + \delta$.
+\end{itemize}
+Thus $\sum_{i \in \Z_m} (p_i p_i^\top + q_i q_i^\top) = L(C_m \boxprod K_2) + \delta I_{2m}$, giving a real width-$3$ factorization of length $2m$ for all $m \ge 3$ and $\delta \ge 0$.
+
+When $m = 2r \ge 4$ is even, adding $\delta I_{4r}$ does not alter any off-diagonal entry, so $G(L(C_{2r}\boxprod K_2) + \delta I_{4r}) = C_{2r} \boxprod K_2$, and Theorem~\ref{thm:parity-lower} gives $\frank_3^{\F}(L(C_{2r}\boxprod K_2) + \delta I_{4r}) \ge 4r$. Diagonal $\pm 1$ sign switching commutes with $\delta I_{4r}$ (since $D (\delta I_{4r}) D^\top = \delta I_{4r}$), yielding $\frank_3^{\F}(W_{2r} W_{2r}^\top + \delta I_{4r}) = \frank_3^{\F}(L(C_{2r}\boxprod K_2) + \delta I_{4r}) = 4r$ over both $\R$ and $\C$. Finally, because $L(C_{2r}\boxprod K_2)$ and $W_{2r} W_{2r}^\top$ are positive semidefinite and $\delta I_{4r}$ is positive definite for $\delta > 0$, both shifted matrices are strictly positive definite over both $\R$ and $\C$ whenever $\delta > 0$.
+\end{proof}
+
+\section{Formal Verification in Lean~4 and Exact Symbolic Checking}
+
+To provide machine-checked verification of the main rank bounds, equality theorems, positive-definiteness results, and $K_{2,q}$ sharpness families in Sections~2--5, we formalized them in Lean~4 (\texttt{v4.36.0}) with Mathlib~\cite{MU2021}. The Lean library \texttt{CubeFW3} consists of $4{,}011$ lines across $5$ source files containing $80$ proved theorem and lemma declarations, compiles with zero \texttt{sorry} and zero custom axioms, and all $31$ selected core declarations audited in \texttt{CubeFW3/\allowbreak CheckAxioms.lean} (as well as all $80$ declarations across the library) depend only on subsets of Lean's three standard axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean-map} records the exact correspondence between manuscript results and machine-checked Lean declarations.
+
+\begin{table}[t!]
+\centering
+\footnotesize
+\caption{Correspondence between manuscript results and machine-checked Lean~4 declarations in \texttt{CubeFW3}.}\label{tab:lean-map}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+\textbf{Manuscript Result} & \textbf{Lean Module \& Declarations} & \textbf{Verified Scope} \\
+\midrule
+Def.~\eqref{eq:fwk-def}, PSD, invariances & \texttt{CubeFW3/Defs.lean}: \texttt{HasWidthKFactorization}, \texttt{frank}, \texttt{frank\_\allowbreak diag\_\allowbreak scale}, \texttt{posSemidef\_\allowbreak of\_\allowbreak hasWidthKFactorization\_\allowbreak real/complex} & Over any \texttt{[RCLike k]} ($\R$ and $\C$), equivalent to $A = V V^*$, Mathlib \texttt{PosSemidef}. \\
+\addlinespace[3pt]
+Lemma~\ref{lem:distinct-support} (Shaked-Monderer Lemma~1) & \texttt{CubeFW3/Defs.lean}: \texttt{two\_\allowbreak vector\_\allowbreak zero\_\allowbreak coord}, \texttt{exists\_\allowbreak distinct\_\allowbreak support\_\allowbreak factorization} & Full generality for all $k, m$ over $\R$ and $\C$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:parity-lower} ($K_{2,3}$-free bipartite lower bound) & \texttt{CubeFW3/BipartiteParity.lean}: \texttt{bipartite\_\allowbreak k23free\_\allowbreak distinct\_\allowbreak support\_\allowbreak pure\_\allowbreak bound}, \texttt{bipartite\_\allowbreak k23free\_\allowbreak pure\_\allowbreak zero\_\allowbreak of\_\allowbreak eq}, \texttt{bipartite\_\allowbreak k23free\_\allowbreak width3\_\allowbreak bound}, \texttt{bipartite\_\allowbreak k23free\_\allowbreak frank3\_\allowbreak lower\_\allowbreak bound} & Full generality over $\R$ and $\C$: sharpened $+2p$ bound, $p=0$ at equality, linear bound $2|E|+o \le 4m$, and $\N_\infty$ ceiling form. \\
+\addlinespace[3pt]
+Corollary~\ref{cor:odd-hypercubes} ($Q_d$ odd, $Q_3 \ge 8$) & \texttt{CubeFW3/BipartiteParity.lean}: \texttt{odd\_\allowbreak hypercube\_\allowbreak frank3\_\allowbreak lower\_\allowbreak bound}, \texttt{cube\_\allowbreak Q3\_\allowbreak frank3\_\allowbreak ge\_\allowbreak eight} & All odd $d \ge 3$ and $d=3$ over $\R$ and $\C$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:ladders}(a)--(b) (arbitrary-weight $C_m \boxprod K_2$) & \texttt{CubeFW3/CircularLadders.lean}: \texttt{weighted\_\allowbreak circular\_\allowbreak ladder\_\allowbreak width3\_\allowbreak factorization}, \texttt{even\_\allowbreak ladder\_\allowbreak weighted\_\allowbreak laplacian\_\allowbreak frank3\_\allowbreak eq}, \texttt{even\_\allowbreak ladder\_\allowbreak unsigned\_\allowbreak gram\_\allowbreak frank3\_\allowbreak eq} & All $m \ge 3$ (upper bound via IVT M\"obius fixed point); exact equality $= 4r$ for all $r \ge 2$ and all $\alpha,\beta,\gamma > 0$ over $\R$ and $\C$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:ladders}(c) ($\frank_3(W W^\top) = 8 < 10$) & \texttt{CubeFW3/CircularLadders.lean}: \texttt{cubeIncidenceW\_\allowbreak mul\_\allowbreak conjTranspose}, \texttt{cubeIncidenceW\_\allowbreak graph\_\allowbreak eq\_\allowbreak Q3}, \texttt{cube\_\allowbreak Q3\_\allowbreak unsigned\_\allowbreak incidence\_\allowbreak frank3\_\allowbreak eq\_\allowbreak eight} & Literal $8 \times 12$ incidence matrix $W$, Gray-code isomorphism to $Q_3$, $\frank_3^{\F}(W W^\top) = 8$ over $\R, \C$, Mathlib \texttt{PosSemidef}. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:pd-shift} (shifted ladders, PD for $\delta > 0$) & \texttt{CubeFW3/CircularLadders.lean}: \texttt{shifted\_\allowbreak circular\_\allowbreak ladder\_\allowbreak width3\_\allowbreak factorization}, \texttt{even\_\allowbreak ladder\_\allowbreak pd\_\allowbreak shift\_\allowbreak frank3\_\allowbreak eq}, \texttt{even\_\allowbreak ladder\_\allowbreak unsigned\_\allowbreak pd\_\allowbreak shift\_\allowbreak frank3\_\allowbreak eq}, all four \texttt{posDef\_\allowbreak real/complex} theorems & All $m \ge 3$ (upper bound); exact $= 4r$ for all $r \ge 2, \delta \ge 0$ over $\R, \C$; Mathlib \texttt{PosDef} for both $L + \delta I$ and $W_{2r} W_{2r}^\top + \delta I$ over $\R$ and $\C$ when $\delta > 0$. \\
+\addlinespace[3pt]
+Proposition~\ref{prop:k2q-sharpness} ($K_{2,q}$ sharpness) & \texttt{CubeFW3/BipartiteParity.lean}: \texttt{bipartite\_\allowbreak edge\_\allowbreak cover\_\allowbreak bound}, \texttt{k23\_\allowbreak sharpness\_\allowbreak witness}, \texttt{k2q\_\allowbreak sharpness\_\allowbreak exact\_\allowbreak frank3} & Concrete $K_{2,3}$ witness ($\frank_3^{\F} = 3$) and full infinite odd $q \ge 3$ family ($\frank_3^{\F}(A_q) = q < q + 1$) over $\R$ and $\C$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Note that in Lean, the exact rank equality $\frank_3^{\F}(W W^\top) = 8$ for the literal $8 \times 12$ incidence matrix $W$ is proved by specializing the arbitrary-weight ladder theorem (and the shifted construction also specializes at $\delta = 0$), whereas the specific closed-form $\Q(\sqrt{3})$ cube formulas displayed in Theorem~\ref{thm:ladders}(c) are checked explicitly by the Python script below; likewise, Remark~\ref{rem:field} (the norm calculation $N_{\Q(\sqrt{3})/\Q}(\frac{2}{3\pm\sqrt{3}}) = \frac{2}{3}$) is an elementary algebraic calculation not separately formalized in Lean.
+
+As an independent computational sanity check on concrete instances (distinct from the universal Lean proofs above), the standalone standard-library script \texttt{code/verify\_all.py} performs four zero-floating-point symbolic checks (enforced via explicit runtime exceptions even under \texttt{python3 -O}; under one second on our test machine):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item Exact arithmetic in $\Q(\sqrt{3})$ verifying the $8$-term positive-weighted rank-one width-$3$ decompositions of both $L(Q_3)$ and $W W^\top$;
+  \item Exact quadratic-field arithmetic in $\Q(\sqrt{D})$ (with perfect-square radicands collapsed to $\Q$ via integer square roots) verifying $50$ three-parameter weighted circular ladders ($m = 3, \dots, 12$) and $16$ strictly positive definite shifted ladders ($r = 2, 3$, $\delta > 0$, parameterized by rational $d > \sqrt{3}$ on the larger branch $t = d^2 > 3$ of Theorem~\ref{thm:pd-shift});
+  \item Pure-\texttt{Fraction} endpoint and rational bisection checks of the 1D M\"obius map $F$ on $60$ arbitrary positive rational edge-weight assignments ($m \in \{4, 6, 8\}$), bracketing $b^*$ to interval width $2^{-100} < 10^{-30}$ and verifying exact rational Gram residual $< 10^{-25}$ (full-interval containment is proved analytically in Theorem~\ref{thm:ladders}(a) and formalized in Lean);
+  \item Exact integer verification of the $K_{2,q}$ sharpness witnesses for odd $q \in \{3, 5, 7, 9, 11\}$.
+\end{enumerate}
+
+\clearpage
+\section{Concluding Remarks}
+
+Two natural questions arise directly from our results:
+\begin{enumerate}[label=\textbf{Question \arabic*.},leftmargin=6.3em]
+  \item For higher odd hypercubes $Q_d$ ($d = 5, 7, \dots$), Corollary~\ref{cor:odd-hypercubes} yields $\frank_3^{\F}(L(Q_d)) \ge (d+1)2^{d-2}$ (for example, $\frank_3^{\F}(L(Q_5)) \ge 48$). Is this parity lower bound tight for $L(Q_5)$ and higher odd hypercubes, or does a stronger obstruction appear in dimension $d \ge 5$?
+  \item Does Theorem~\ref{thm:pd-shift} extend simultaneously to \emph{arbitrary} positive weights $\alpha_i, \beta_i, \gamma_i > 0$ and \emph{arbitrary} nonnegative diagonal shifts $\delta_x \ge 0$ on $C_m \boxprod K_2$, so that every matrix $L_w(C_{2r}\boxprod K_2) + \diag(\delta)$ satisfies $\frank_3^{\F} = 4r$?
+\end{enumerate}
+
+\section*{Disclosure of AI Assistance}
+In accordance with journal transparency standards, the author discloses that AI tools assisted with exploratory algebra, drafting Lean~4 tactics, LaTeX editing, and independent formal-proof and mathematical auditing. All mathematical statements, proofs, and software artifacts were reviewed by the author; the main rank bounds, equality theorems, positive-definiteness results, and $K_{2,q}$ sharpness families in Table~\ref{tab:lean-map} are verified by the Lean~4 kernel (\texttt{v4.36.0} with Mathlib), while the explicit $\Q(\sqrt{3})$ cube certificate and finite symbolic test suites are verified by an independent zero-floating-point Python script.
+
+\begin{thebibliography}{9}
+
+\bibitem{BCPT2005}
+E.~G. Boman, D.~Chen, O.~Parekh, and S.~Toledo,
+\emph{On factor width and symmetric $H$-matrices},
+Linear Algebra Appl. \textbf{405} (2005), 239--248,
+\href{https://doi.org/10.1016/j.laa.2005.03.029}{doi:10.1016/j.laa.2005.03.029}.
+
+\bibitem{JMP2025}
+N.~Johnston, S.~Moein, and S.~Plosker,
+\emph{The factor width rank of a matrix},
+Linear Algebra Appl. \textbf{716} (2025), 32--59.
+
+\bibitem{SM2027}
+N.~Shaked-Monderer,
+\emph{On factor-width ranks},
+Linear Algebra Appl. \textbf{752} (2027), 308--331 (available online September 11, 2026),
+\href{https://doi.org/10.1016/j.laa.2026.09.011}{doi:10.1016/j.laa.2026.09.011}.
+
+\bibitem{Wang2026DS}
+Z.~Wang,
+\emph{Direct-Sum Additivity of Factor-Width-$3$ Rank and Minimal Counterexamples for Higher Widths},
+Zenodo preprint (December 2026),
+Concept DOI \href{https://doi.org/10.5281/zenodo.25126761}{10.5281/zenodo.25126761}
+(v2 DOI \href{https://doi.org/10.5281/zenodo.25129343}{10.5281/zenodo.25129343}).
+
+\bibitem{MU2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, vol.~12699, Springer, 2021, pp.~625--635.
+
+\end{thebibliography}
+
+\end{document}

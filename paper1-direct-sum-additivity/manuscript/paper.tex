@@ -1,0 +1,683 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  citecolor=blue!70!black,
+  urlcolor=blue!70!black,
+  pdftitle={Direct-Sum Additivity of Factor-Width-3 Rank and Minimal Counterexamples for Higher Widths},
+  pdfauthor={Ziyang Wang}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\1}{\mathbf{1}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\frank}{frank}
+\DeclareMathOperator{\tr}{tr}
+
+\title{\bfseries Direct-Sum Additivity of Factor-Width-$3$ Rank\\
+and Minimal Counterexamples for Higher Widths}
+
+\author{Ziyang Wang\thanks{Independent Researcher, Shantou, Guangdong, China. Email: \texttt{danton89@163.com}.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\F \in \{\R, \C\}$. A positive semidefinite matrix $A \in \F^{n \times n}$ has factor width at most $k$ if $A = V V^*$ for a matrix $V \in \F^{n \times m}$ whose columns each have at most $k$ nonzero entries; the minimum number $m$ of columns in such a factorization is the factor-width-$k$ rank $\frank_k^{\F}(A)$. Shaked-Monderer [\textit{Linear Algebra Appl.} 752 (2027), 308--331] proved that $\frank_2^{\F}(B \oplus C) = \frank_2^{\F}(B) + \frank_2^{\F}(C)$ and left the direct-sum additivity of $\frank_k^{\F}$ for $k \ge 3$ as Question~2. Subsequent public work constructed counterexamples for every $k \ge 4$ (of order $10$ with $6$ columns at $k = 4$) and established partial cases for $k = 3$, while leaving general width-$3$ additivity unresolved.
+
+We settle Question~2 completely over both $\R$ and $\C$. First, we prove that direct-sum additivity always holds at width $3$:
+\[
+  \frank_3^{\F}(B \oplus C) = \frank_3^{\F}(B) + \frank_3^{\F}(C)
+\]
+for all positive semidefinite matrices $B, C$ over $\F \in \{\R, \C\}$ whose direct sum has factor width at most $3$. Our proof is elementary and constructive, avoiding case splits on block structure or excess column counts: decomposing mixed columns into connected components of a cross-position graph, marking $t = \min\{m_K, v+w\}$ columns containing spanning trees on both sides, and compressing the remainder via a sparse auxiliary-supergraph elimination lemma (Lemma~\ref{lem:sparse-elim}) separates any mixed width-$3$ factorization of length $m$ into pure block factorizations of no greater combined length in $O(m)$ arithmetic operations. Second, we determine the exact minimum total order and minimum factorization length of counterexamples for every $k \ge 4$, revealing a sharp threshold between $k = 4$ and $k \ge 5$:
+\begin{itemize}[leftmargin=1.5em, topsep=3pt, itemsep=1pt]
+  \item For $k = 4$, we construct an explicit integer witness of total order $7 = 6 + 1$ with $4$ columns---$A \in \Z^{6\times 6}$ of rank $3$ and $B = [39] \in \Z^{1\times 1}$ satisfying $\frank_4^{\F}(A \oplus B) = 4 < 5 = \frank_4^{\F}(A) + \frank_4^{\F}(B)$ over both $\R$ and $\C$---and prove that both total order $7$ and length $4$ are strictly minimal.
+  \item For every $k \ge 5$, we construct an explicit integer witness of total order $k + 2 = (k + 1) + 1$ with $3$ columns---$A_k \in \Z^{(k+1)\times(k+1)}$ of rank $2$ and $B_k = [3] \in \Z^{1\times 1}$ satisfying $\frank_k^{\F}(A_k \oplus B_k) = 3 < 4 = \frank_k^{\F}(A_k) + \frank_k^{\F}(B_k)$ over both $\R$ and $\C$---and prove that both total order $k + 2$ and length $3$ are strictly minimal.
+\end{itemize}
+Both constructions gently correct the informal remark in Shaked-Monderer (2027) that a counterexample requires both blocks to have order at least $4 \times 4$. All core additivity, counterexample, and universal-minimality theorems---specifically Lemma~\ref{lem:sparse-elim}, Theorem~\ref{thm:width3}, the finite direct-sum identity of Corollary~\ref{cor:finite-ds}, Theorem~\ref{thm:k4-ce} (including $\rank(A)=3$ and exact factor width~$3$), and the exact $\frank_k$ inequalities and universal minimality bounds ($n_1+n_2 \le k+1$ and $m \le 2$) of Theorem~\ref{thm:general-k}---are formally machine-checked in Lean~4 with Mathlib with zero \texttt{sorry} and only standard axioms, accompanied by an exact rational Python verification suite.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Factor width; Factor-width rank; Direct sum; Sparse Cholesky elimination; Positive semidefinite matrices; Lean~4 formalization.
+
+\medskip
+\noindent\textbf{MSC 2020:} 15A23, 15B48, 05C50, 68V20.
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+Let $\F$ denote either the real field $\R$ or the complex field $\C$. Following Boman, Chen, Parekh, and Toledo \cite{boman2005} and Johnston, Moein, and Plosker \cite{johnston2025}, a Hermitian positive semidefinite matrix $A \in \F^{n \times n}$ has \emph{factor width at most $k$} if it admits a \emph{width-$k$ factorization}
+\begin{equation}\label{eq:wk-fact}
+  A = V V^* = \sum_{j=1}^{m} v_j v_j^*,
+\end{equation}
+where $V = (v_1 \;\, v_2 \;\, \dots \;\, v_m) \in \F^{n \times m}$ and each column $v_j \in \F^n$ satisfies $|\supp(v_j)| \le k$, with $\supp(v) := \{i \in \{1,\dots,n\} : v_i \neq 0\}$. The \emph{factor-width-$k$ rank} of $A$, denoted $\frank_k^{\F}(A)$ (or simply $\frank_k(A)$ when a statement holds identically over both $\R$ and $\C$), is the minimum number of columns $m$ in a width-$k$ factorization \eqref{eq:wk-fact} of $A$; by convention, $\frank_k^{\F}(0) = 0$.
+
+Factor width was introduced in \cite{boman2005} to study sparse factorizations and symmetric $H$-matrices, where the minimization of the column count $m$ was also proposed, and later found applications in sparse sum-of-squares optimization and quantum information theory. Johnston, Moein, and Plosker \cite{johnston2025} extended both notions to $\C$, initiated a systematic investigation of $\frank_k^{\F}(A)$, and noted connections with $k$-coherence. Recently, Shaked-Monderer \cite{shaked2027} substantially advanced the theory: she proved the existence of a minimal width-$k$ factorization with distinct column supports (\cite[Lemma~1]{shaked2027}), sharpened general upper bounds on $\frank_k(A)$ (\cite[Theorem~1]{shaked2027}), completely determined $\frank_2(A)$ for all factor-width-$2$ matrices (\cite[Theorem~4]{shaked2027}), established the upper bound $\frank_3(A) \le \lfloor n^2/4 \rfloor$ for $n \times n$ factor-width-$2$ matrices with $n \ge 4$ (\cite[Theorem~5]{shaked2027}), and determined factor-width ranks for cycles, chordal-embedded graphs, and graphs whose blocks are cycles or edges (\cite[Proposition~4, Theorems~6--7]{shaked2027}).
+
+A central structural property in the study of factorization ranks is additivity under block direct sums $B \oplus C := \left(\begin{smallmatrix} B & 0 \\ 0 & C \end{smallmatrix}\right)$. For completely positive factorizations \cite{drew1994,berman1998,shaked2021}, nonnegativity of the factor entries makes direct-sum additivity immediate because no cancellation can occur in the off-diagonal zero blocks. By contrast, entries in a width-$k$ factorization may carry arbitrary real signs or complex phases, so mixed columns supported in both blocks can cancel in the off-diagonal zero blocks while potentially reducing the total column count. Concatenating width-$k$ factorizations of $B$ and $C$ still yields subadditivity (\cite[Remark~1]{shaked2027}):
+\begin{equation}\label{eq:subadd}
+  \rank(B) + \rank(C) = \rank(B \oplus C) \le \frank_k(B \oplus C) \le \frank_k(B) + \frank_k(C).
+\end{equation}
+For $k = 1$, equality is trivial since $\frank_1(A)$ counts nonzero diagonal entries. For $k = 2$, Shaked-Monderer proved equality over both $\R$ and $\C$ (\cite[Lemma~2]{shaked2027}) using distinct column supports: any mixed column in a width-$2$ factorization of $B \oplus C$ has one nonzero entry in each block, so cancellation in the off-diagonal zero block requires a second column with the exact same support, contradicting distinctness. At width $k \ge 3$, mixed columns can cancel without repeating supports, and Shaked-Monderer left the general direct-sum problem open as \cite[Question~2]{shaked2027} (recalled in \cite[Section~6]{shaked2027}):
+
+\begin{quote}\itshape
+  \textbf{Question 2 \cite[Section~4.1]{shaked2027}.} Suppose $A = B \oplus C$, where $B$ and $C$ are positive semidefinite, and $A$ has factor width at most $k$. Does the equality $\frank_k(A) = \frank_k(B) + \frank_k(C)$ necessarily hold?
+\end{quote}
+
+Directly following Question~2, Shaked-Monderer observed from \eqref{eq:subadd} that additivity holds whenever $\frank_k(B) = \rank(B)$ and $\frank_k(C) = \rank(C)$ (in particular, when both blocks have order at most $k$), and added the informal remark that any counterexample would require $k \ge 3$ and \emph{``both $B$ and $C$ of order at least $4 \times 4$.''}
+
+In October 2026, a Zenodo preprint released by Nowicki \cite{nowicki2026} resolved the negative side for all $k \ge 4$: using the oriented incidence matrix of $K_{k-1,k-1}$, \cite{nowicki2026} constructed explicit counterexamples over both $\R$ and $\C$ of order $(k-1)^2 + 1$ with $2(k-1)$ columns (at $k = 4$, a $9\times 9$ block paired with $[6]$, giving total order $10$ and $6$ columns). For $k = 3$, \cite{nowicki2026} also obtained several partial additivity results---including additivity against a scalar, diagonal, or rank-$1$ block, axis exclusion, and a reduction to two positive definite factor-width-$2$ blocks---while explicitly leaving general width-$3$ direct-sum additivity unresolved.
+
+\subsection{Main results}
+
+The purpose of this paper is to close the unique remaining width $k = 3$ in the affirmative and to determine the exact minimal dimensions of counterexamples for $k \ge 4$, yielding the complete classification summarized in Table~\ref{tab:classification}.
+
+\begin{table}[ht]
+\centering
+\caption{Complete classification of direct-sum additivity $\frank_k^{\F}(B \oplus C) = \frank_k^{\F}(B) + \frank_k^{\F}(C)$ over $\F \in \{\R, \C\}$.}
+\label{tab:classification}
+\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+Width $k$ & Additivity & Sharp Status / Witness & Reference \\
+\midrule
+$k = 1$ & Always holds & Diagonal entry count & Elementary \\
+$k = 2$ & Always holds & Distinct supports & Shaked-Monderer \cite[Lemma~2]{shaked2027} \\
+$k = 3$ & \textbf{Always holds} & Constructive $O(m)$-op separation & \textbf{Theorem~\ref{thm:width3}} (this paper) \\
+$k = 4$ & Fails in general & Min.\ order $7 = 6 + 1$, length $4$ & \textbf{Theorem~\ref{thm:k4-ce} \& Prop.~\ref{prop:minimality}} \\
+$k \ge 5$ & Fails in general & Min.\ order $k + 2 = (k+1) + 1$, length $3$ & \textbf{Theorem~\ref{thm:general-k}} (cf.\ \cite{nowicki2026}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Direct-sum additivity of factor-width-$3$ rank]\label{thm:width3}
+Let $\F \in \{\R, \C\}$, and let $B \in \F^{n_1 \times n_1}$ and $C \in \F^{n_2 \times n_2}$ be positive semidefinite matrices such that $B \oplus C$ has factor width at most $3$. Then any width-$3$ factorization of $B \oplus C$ with $m$ columns can be converted into separate width-$3$ factorizations of $B$ and $C$ with $m_1$ and $m_2$ columns, respectively, satisfying $m_1 + m_2 \le m$. In particular,
+\[
+  \frank_3^{\F}(B \oplus C) = \frank_3^{\F}(B) + \frank_3^{\F}(C).
+\]
+\end{theorem}
+
+\begin{corollary}[Finite direct sums and connected components]\label{cor:finite-ds}
+Let $\F \in \{\R, \C\}$. If $A = B_1 \oplus B_2 \oplus \dots \oplus B_s$ has factor width at most $3$, then each $B_i$ has factor width at most $3$ and
+\[
+  \frank_3^{\F}(A) = \sum_{i=1}^{s} \frank_3^{\F}(B_i).
+\]
+In particular, $\frank_3^{\F}(A)$ equals the sum of the factor-width-$3$ ranks of the principal submatrices of $A$ indexed by the connected components of the matrix graph $G(A)$.
+\end{corollary}
+
+In contrast to \cite{nowicki2026}, our proof of Theorem~\ref{thm:width3} requires no preliminary reduction to positive definite blocks, axis exclusion, or case splitting on block structure or excess column counts. It rests on a single elementary sparse elimination lemma (Lemma~\ref{lem:sparse-elim}) for positive semidefinite matrices whose nonzero off-diagonal entries lie inside a connected auxiliary multigraph with at most $n + 1$ edges, combined with a unified marking of $t = \min\{m_K, v+w\}$ columns in each connected component of the cross-position graph. The resulting procedure separates any mixed width-$3$ factorization of length $m$ constructively in $O(m)$ arithmetic operations (Section~\ref{sec:algo}).
+
+On the negative side, we determine the exact minimum total order and minimum factorization length of counterexamples for every $k \ge 4$. Remarkably, $k = 4$ and $k \ge 5$ exhibit different minimal dimensions: at $k = 4$ the strict minima are $(n, m) = (7, 4)$, whereas for every $k \ge 5$ they drop to the universal lower bounds $(n, m) = (k + 2, 3)$.
+
+\begin{theorem}[Minimal order-$7$ counterexample for $k = 4$]\label{thm:k4-ce}
+Let $y = (1, 2, 3, 5)^{\top} \in \Z^4$, and let $X \in \Z^{6 \times 4}$ be the matrix whose rows are indexed by the six pairs $(i,j)$ with $1 \le i < j \le 4$ and satisfy $(Xu)_{ij} = y_j u_i - y_i u_j$:
+\begin{equation}\label{eq:X-matrix}
+  X = \begin{pmatrix}
+    2 & -1 & 0 & 0 \\
+    3 & 0 & -1 & 0 \\
+    5 & 0 & 0 & -1 \\
+    0 & 3 & -2 & 0 \\
+    0 & 5 & 0 & -2 \\
+    0 & 0 & 5 & -3
+  \end{pmatrix}.
+\end{equation}
+Set $A := X X^{\top} \in \Z^{6 \times 6}$ and $B := [y^{\top} y] = [39] \in \Z^{1 \times 1}$. Then $A$ and $B$ are positive semidefinite of ranks $3$ and $1$, respectively, $A \oplus B$ has exact factor width $3$ (hence at most $4$), and over both $\F = \R$ and $\F = \C$,
+\[
+  \frank_4^{\F}(A \oplus B) = 4 \;<\; 5 = 4 + 1 = \frank_4^{\F}(A) + \frank_4^{\F}(B).
+\]
+\end{theorem}
+
+\begin{proposition}[Strict minimality at $k = 4$]\label{prop:minimality}
+Let $\F \in \{\R, \C\}$, and let $B \in \F^{n_1 \times n_1}$ and $C \in \F^{n_2 \times n_2}$ be positive semidefinite matrices such that $B \oplus C$ has factor width at most $4$. If either $n_1 + n_2 \le 6$ or $\frank_4^{\F}(B \oplus C) \le 3$, then
+\[
+  \frank_4^{\F}(B \oplus C) = \frank_4^{\F}(B) + \frank_4^{\F}(C).
+\]
+Hence the counterexample in Theorem~\ref{thm:k4-ce} attains both the minimum possible total order ($n = 7$) and the minimum possible factorization length ($m = 4$).
+\end{proposition}
+
+\begin{theorem}[Strictly minimal order-$(k+2)$, $3$-column counterexamples for all $k \ge 5$]\label{thm:general-k}
+Let $k \ge 5$ be an integer and $\F \in \{\R, \C\}$. Let $y := (1, 1, 1)^{\top} \in \Z^3$, and let $X_k \in \Z^{(k+1) \times 3}$ be the matrix consisting of two copies of the row $(1, -1, 0)$, two copies of $(1, 0, -1)$, and $k - 3$ copies of $(0, 1, -1)$. Set $A_k := X_k X_k^{\top} \in \Z^{(k+1)\times(k+1)}$ and $B_k := [y^{\top} y] = [3] \in \Z^{1 \times 1}$. Then $A_k$ and $B_k$ are positive semidefinite of ranks $2$ and $1$, respectively, $A_k \oplus B_k$ has total order $k + 2$ and factor width at most $k - 1 < k$, and over both $\F = \R$ and $\F = \C$,
+\[
+  \frank_k^{\F}(A_k \oplus B_k) = 3 \;<\; 4 = 3 + 1 = \frank_k^{\F}(A_k) + \frank_k^{\F}(B_k).
+\]
+Moreover, both total order $n = k + 2$ and factorization length $m = 3$ are strictly minimal: for every integer $k \ge 1$ and any positive semidefinite matrices $B \in \F^{n_1 \times n_1}$ and $C \in \F^{n_2 \times n_2}$ such that $B \oplus C$ has factor width at most $k$, if either $n_1 + n_2 \le k + 1$ or $\frank_k^{\F}(B \oplus C) \le 2$, then
+\[
+  \frank_k^{\F}(B \oplus C) = \frank_k^{\F}(B) + \frank_k^{\F}(C).
+\]
+\end{theorem}
+
+\begin{remark}[Correction to the block-order remark in \cite{shaked2027}]
+Immediately after Question~2, \cite[Section~4.1]{shaked2027} observes that additivity holds when both blocks have order at most $k$, and remarks informally that a counterexample should have \emph{``both $B$ and $C$ of order at least $4 \times 4$.''} In fact, \eqref{eq:subadd} guarantees additivity \emph{whenever} both blocks have order at most $k$; negating this sufficient condition requires only that $\max\{n_1, n_2\} > k$ (at least one block has order exceeding $k$), not that both blocks exceed $k$. The $9\times 9 \oplus 1\times 1$ construction in \cite{nowicki2026}, our minimal $6\times 6 \oplus 1\times 1$ witness in Theorem~\ref{thm:k4-ce}, and our minimal $(k+1)\times(k+1) \oplus 1\times 1$ family in Theorem~\ref{thm:general-k} all demonstrate that a $1 \times 1$ positive scalar block already suffices to break additivity for every $k \ge 4$.
+\end{remark}
+
+\subsection{Outline and formal verification}
+
+Section~\ref{sec:prelim} recalls the elementary properties of positive semidefinite matrices and Schur complements used in the proof. Section~\ref{sec:width3} presents our sparse auxiliary-supergraph elimination lemma (Lemma~\ref{lem:sparse-elim}), the unified proof of Theorem~\ref{thm:width3}, and the constructive separation algorithm. Section~\ref{sec:higher} proves Theorems~\ref{thm:k4-ce} and~\ref{thm:general-k} together with the strict minimality result Proposition~\ref{prop:minimality}. Section~\ref{sec:lean} describes our machine-checked Lean~4 + Mathlib formalization and exact rational Python verification suite.
+
+%==============================================================================
+\section{Preliminaries}\label{sec:prelim}
+%==============================================================================
+
+Throughout, $\F \in \{\R, \C\}$, $M^*$ denotes the conjugate transpose of $M$ (transpose when $\F = \R$), and $M \succeq 0$ means $M$ is Hermitian positive semidefinite ($M^* = M$ and $x^* M x \ge 0$ for all $x \in \F^n$). We use the following three standard facts (see, e.g., \cite{shaked2027,zhang2005}):
+
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+  \item \textbf{Zero-pivot property.} If $M \succeq 0$ and $M_{uu} = 0$, then the entire $u$-th row and $u$-th column of $M$ are zero.
+  \item \textbf{Rank-one Schur complement.} If $M \succeq 0$ has $M_{uu} > 0$, let $v := M_{uu}^{-1/2} M e_u$ be the normalized $u$-th column of $M$. Then $M' := M - v v^*$ is positive semidefinite, has zero $u$-th row and column, and satisfies $\rank(M') = \rank(M) - 1$. Moreover, for $i, j \neq u$,
+  \[
+    M'_{ij} = M_{ij} - \frac{M_{iu} M_{uj}}{M_{uu}},
+  \]
+  so $M'_{ij}$ can differ from $M_{ij}$ only when both $M_{iu} \neq 0$ and $M_{ju} \neq 0$.
+  \item \textbf{Rank monotonicity for PSD sums.} If $R, Q \succeq 0$, then $\ker(R + Q) = \ker(R) \cap \ker(Q) \subseteq \ker(R)$, whence $\rank(R) \le \rank(R + Q)$.
+\end{enumerate}
+
+Notice also that if $B \oplus C = V V^*$ is a width-$k$ factorization, restricting every column of $V$ to the coordinates of $B$ (respectively $C$) gives a width-$k$ factorization of $B$ (respectively $C$); hence if $B \oplus C$ has factor width at most $k$, both $B$ and $C$ automatically have factor width at most $k$. Finally, for any $n \times n$ matrix $M \succeq 0$ with $n \le k$, sequential Cholesky elimination yields $\frank_k(M) = \rank(M)$ (\cite[Proposition~1(a)]{shaked2027}).
+
+%==============================================================================
+\section{Direct-Sum Additivity at Factor Width \texorpdfstring{$3$}{3}}\label{sec:width3}
+%==============================================================================
+
+\subsection{Sparse auxiliary-supergraph elimination}
+
+To handle arbitrary edge cancellations and zero pivots cleanly within a single inductive invariant, we track a connected \emph{auxiliary multigraph} containing all nonzero off-diagonal entries of $M$ rather than the exact matrix graph $G(M)$.
+
+\begin{lemma}[Sparse auxiliary-supergraph elimination]\label{lem:sparse-elim}
+Let $M \in \F^{n \times n}$ ($n \ge 1$) be Hermitian positive semidefinite, and let $G = (V, E)$ be a connected loopless multigraph on $V = \{1,\dots,n\}$ with $|E| \le n + 1$ edges (counting multiplicity) such that whenever $i \neq j$ and $M_{ij} \neq 0$, the edge $\{i, j\}$ belongs to $E$. Then $M$ admits a width-$3$ factorization of length exactly $\rank(M)$; in particular,
+\[
+  \frank_3^{\F}(M) = \rank(M).
+\]
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $n = |V| \ge 1$. For $n = 1$, either $M = 0$ (length $0 = \rank(M)$) or $M = [d]$ with $d > 0$ (length $1 = \rank(M)$, support size $1 \le 3$).
+
+Assume $n \ge 2$ and the claim holds for $n - 1$. For each vertex $v \in V$, let $N_G(v)$ be the set of distinct neighbors of $v$ in $G$, and let $\deg_G(v)$ be the number of edges of $E$ incident to $v$ (counting multiplicity), so $|N_G(v)| \le \deg_G(v)$. By the handshaking lemma,
+\[
+  \sum_{v \in V} |N_G(v)| \le \sum_{v \in V} \deg_G(v) = 2|E| \le 2(n + 1) < 3n \qquad (n \ge 3).
+\]
+Hence when $n \ge 3$ there exists a vertex $u \in V$ with $|N_G(u)| \le 2$; when $n = 2$, every vertex trivially has $|N_G(u)| \le n - 1 = 1 \le 2$. Fix such a vertex $u \in V$. Since $G$ is connected and $n \ge 2$, we have $|N_G(u)| \in \{1, 2\}$.
+
+Let $V' := V \setminus \{u\}$ ($|V'| = n - 1$). Form a new loopless multigraph $G' = (V', E')$ from $G$ by deleting $u$ together with all edges incident to $u$, and, if $N_G(u) = \{p, q\}$ with $p \neq q$, inserting one fill edge $\{p, q\}$ into $E'$. We verify that $G'$ preserves both invariants:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Connectivity of $G'$:} For any $a, b \in V'$, take a walk in $G$ from $a$ to $b$ that visits $u$ a minimum number of times. If it passes through $u$ as $x - u - y$, then $x, y \in N_G(u)$; either $x = y$ (shorten the walk) or $\{x, y\} = \{p, q\}$ (replace $x - u - y$ by the fill edge $\{p, q\} \in E'$). Thus $G'$ is connected.
+  \item \emph{Edge count $|E'| \le (n - 1) + 1 = n$:} If $|N_G(u)| = 1$, we delete $\deg_G(u) \ge 1$ edges and add $0$, so $|E'| \le |E| - 1 \le n$. If $|N_G(u)| = 2$, we delete $\deg_G(u) \ge 2$ edges and add $1$, so again $|E'| \le |E| - 2 + 1 = |E| - 1 \le n$.
+\end{itemize}
+
+Now eliminate coordinate $u$ from $M$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Case $M_{uu} = 0$:} By the zero-pivot property, row $u$ and column $u$ of $M$ are identically zero. The principal submatrix $M' := M[V'] \succeq 0$ has $\rank(M') = \rank(M)$, and every nonzero off-diagonal entry $M'_{ij} = M_{ij}$ ($i, j \in V'$) already lies in $E'$. By the induction hypothesis on $(M', G')$, $M'$ admits a width-$3$ factorization of length $\rank(M') = \rank(M)$; padding each vector with $0$ at coordinate $u$ yields the desired factorization of $M$.
+  \item \emph{Case $M_{uu} > 0$:} Let $v := M_{uu}^{-1/2} M e_u \in \F^n$. Since every nonzero off-diagonal entry $M_{iu}$ satisfies $i \in N_G(u)$, we have $\supp(v) \subseteq \{u\} \cup N_G(u)$, so $|\supp(v)| \le 1 + 2 = 3$. Set $\widetilde{M} := M - v v^* \succeq 0$ and $M' := \widetilde{M}[V'] \succeq 0$. Then row and column $u$ of $\widetilde{M}$ vanish, so $\rank(M') = \rank(\widetilde{M}) = \rank(M) - 1$. For distinct $i, j \in V'$, a newly nonzero off-diagonal entry $M'_{ij} = M_{ij} - M_{iu} M_{uj} / M_{uu} \neq 0$ requires either $M_{ij} \neq 0$ (hence $\{i, j\} \in E'$) or $M_{iu} \neq 0$ and $M_{ju} \neq 0$ (hence $\{i, j\} = N_G(u) = \{p, q\} \in E'$). By the induction hypothesis on $(M', G')$, $M'$ admits a width-$3$ factorization of length $\rank(M') = \rank(M) - 1$. Padding those vectors with $0$ at coordinate $u$ and adding $v v^*$ yields a width-$3$ factorization of $M$ of length $\rank(M)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:sparse-elim} generalizes Shaked-Monderer's cycle theorem \cite[Proposition~4]{shaked2027} ($|E| = n$) to arbitrary connected multigraphs with up to $n + 1$ edges (cyclomatic number at most $2$, all of which are $K_4$-minor-free, hence partial $2$-trees of treewidth at most $2$), and complements her theorem for graphs whose blocks are cycles or edges \cite[Theorem~7]{shaked2027} (which allows arbitrarily many cycles sharing cut vertices, whereas Lemma~\ref{lem:sparse-elim} permits two cycles sharing an edge or path, such as $\theta$-graphs). Since partial $2$-trees admit chordal completions of clique number at most $3$, the identity $\frank_3^{\F}(M) = \rank(M)$ also follows from Shaked-Monderer's chordal-embedding result \cite[Theorem~6]{shaked2027} once such a completion is established; our direct multigraph-elimination proof constructs the width-$3$ factorization explicitly without invoking treewidth or chordal-completion theory and makes formal verification completely elementary.
+\end{remark}
+
+\subsection{Unified proof of \texorpdfstring{Theorem~\ref{thm:width3}}{Theorem 1.1}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:width3}]
+Let $B \oplus C = \sum_{j=1}^{m} z_j z_j^*$ be any width-$3$ factorization with $z_j = \bigl(\begin{smallmatrix} x_j \\ y_j \end{smallmatrix}\bigr)$, where $x_j \in \F^{n_1}$, $y_j \in \F^{n_2}$, and $|\supp(x_j)| + |\supp(y_j)| \le 3$. Discarding any identically zero columns ($x_j = 0$ and $y_j = 0$), partition the remaining indices in $\{1,\dots,m\}$ into pure-$B$ indices ($x_j \neq 0, y_j = 0$), pure-$C$ indices ($x_j = 0, y_j \neq 0$), and the mixed index set
+\[
+  J := \{ j \in \{1,\dots,m\} : x_j \neq 0 \text{ and } y_j \neq 0 \}.
+\]
+Pure columns already lie in their respective blocks and contribute at most $m - |J|$ columns in total. Hence it suffices to separate the mixed columns $J$, showing that $M_B := \sum_{j \in J} x_j x_j^*$ and $M_C := \sum_{j \in J} y_j y_j^*$ admit pure width-$3$ factorizations of combined length at most $|J|$. Since the off-diagonal block of $B \oplus C$ vanishes and pure columns contribute nothing to it, the mixed columns satisfy
+\begin{equation}\label{eq:cross-zero}
+  \sum_{j \in J} x_j y_j^* = 0.
+\end{equation}
+For each $j \in J$, the width bound $|\supp(x_j)| + |\supp(y_j)| \le 3$ forces the support-size pair $(|\supp(x_j)|, |\supp(y_j)|)$ to belong to $\{(2, 1), (1, 2), (1, 1)\}$.
+
+\medskip
+\noindent\textbf{Step 1: Cross-position graph $H$ and componentwise decoupling.}
+Define the vertex set of \emph{active cross positions}
+\[
+  \mathcal{P} := \bigcup_{j \in J} \bigl(\supp(x_j) \times \supp(y_j)\bigr) \subseteq \{1,\dots,n_1\} \times \{1,\dots,n_2\}.
+\]
+For every $j \in J$, the rectangle $\supp(x_j) \times \supp(y_j)$ has cardinality $1$ (if $(1,1)$) or $2$ (if $(2,1)$ or $(1,2)$). Form a simple graph $H$ on vertex set $\mathcal{P}$ by placing an edge between the two positions in $\supp(x_j) \times \supp(y_j)$ whenever $|\supp(x_j) \times \supp(y_j)| = 2$. Because $\supp(x_j) \times \supp(y_j)$ is connected in $H$ (either a single vertex or a single edge), each mixed column $j \in J$ belongs to a unique connected component of $H$. Partition $J = \bigsqcup_{\alpha} K_\alpha$ accordingly.
+
+For any component $K = K_\alpha$ and any position $(p, q) \in \mathcal{P}$, either all columns contributing to $(p, q)$ lie in $K$ or none of them do. Hence \eqref{eq:cross-zero} holds \emph{component by component}:
+\begin{equation}\label{eq:comp-cross-zero}
+  \sum_{j \in K} x_j y_j^* = 0 \qquad \text{for every component } K.
+\end{equation}
+Summing separate factorizations across components, it suffices to fix a single nonempty component $K$ of size $m_K := |K|$ and construct width-$3$ factorizations of $M_X := \sum_{j \in K} x_j x_j^*$ and $M_Y := \sum_{j \in K} y_j y_j^*$ of combined length at most $m_K$.
+
+\medskip
+\noindent\textbf{Step 2: Projected connectivity, spanning trees, and unified marking.}
+Let
+\[
+  X := \bigcup_{j \in K} \supp(x_j), \qquad Y := \bigcup_{j \in K} \supp(y_j), \qquad v := |X| \ge 1, \qquad w := |Y| \ge 1,
+\]
+and set $K_X := \{j \in K : |\supp(x_j)| = 2\}$ and $K_Y := \{j \in K : |\supp(y_j)| = 2\}$. Because width $\le 3$ excludes $(2, 2)$, the sets $K_X$ and $K_Y$ are \emph{disjoint}. Each $j \in K_X$ defines an edge $e_X(j) := \supp(x_j)$ on vertex set $X$, giving a multigraph $G_X = (X, \{e_X(j) : j \in K_X\})$; symmetrically, $K_Y$ defines $G_Y = (Y, \{e_Y(j) : j \in K_Y\})$.
+
+We claim that both $G_X$ and $G_Y$ are connected. Indeed, for any $p, p' \in X$, choose $q, q' \in Y$ such that $(p, q), (p', q')$ lie in the connected component of $H$ corresponding to $K$, and take a walk $(p_0, q_0), (p_1, q_1), \dots, (p_\ell, q_\ell)$ in $H$ from $(p, q)$ to $(p', q')$. Each step $(p_r, q_r) - (p_{r+1}, q_{r+1})$ comes from some column $j \in K$: either $p_r = p_{r+1}$ (if $j \in K_Y$) or $p_r \neq p_{r+1}$ with $\supp(x_j) = \{p_r, p_{r+1}\}$ (if $j \in K_X$). Projecting onto the first coordinate therefore yields a walk in $G_X$ from $p$ to $p'$. By symmetry, $G_Y$ is also connected.
+
+Choose a spanning tree $T_X \subseteq K_X$ of $G_X$ ($|T_X| = v - 1$) and a spanning tree $T_Y \subseteq K_Y$ of $G_Y$ ($|T_Y| = w - 1$). Since $T_X \cap T_Y = \emptyset$, we have $|T_X \cup T_Y| = v + w - 2 \le m_K$. Define
+\[
+  t := \min\{m_K,\; v + w\}.
+\]
+Since $v + w - 2 \le t \le m_K$, we can choose a subset $M_{\mathrm{mark}} \subseteq K$ of size exactly $t$ containing $T_X \cup T_Y$, by adjoining $t - (v + w - 2) \in \{0, 1, 2\}$ arbitrary extra columns $E_{\mathrm{ext}} \subseteq K \setminus (T_X \cup T_Y)$ to $T_X \cup T_Y$. Let $U := K \setminus M_{\mathrm{mark}}$ be the set of $m_K - t$ unmarked columns, and partition those unmarked columns having a $2$-entry projection on one side (support types $(2, 1)$ and $(1, 2)$) into the disjoint sets
+\[
+  U_X := U \cap K_X, \qquad U_Y := U \cap K_Y, \qquad |U_X| + |U_Y| \le |U| = m_K - t.
+\]
+
+\medskip
+\noindent\textbf{Step 3: Setting aside unmarked $2$-entry terms and compressing the remainder.}
+Restricting all vectors to the active coordinates $X$ and $Y$ (with slight abuse of notation writing $x_j \in \F^X$ and $y_j \in \F^Y$), decompose
+\[
+  M_X[X] = R_X + Q_X, \qquad M_Y[Y] = R_Y + Q_Y,
+\]
+where
+\[
+  R_X := \sum_{j \in K \setminus U_X} x_j x_j^*, \quad Q_X := \sum_{j \in U_X} x_j x_j^*, \qquad
+  R_Y := \sum_{j \in K \setminus U_Y} y_j y_j^*, \quad Q_Y := \sum_{j \in U_Y} y_j y_j^*.
+\]
+Clearly $Q_X$ and $Q_Y$ already have width-$2$ (hence width-$3$) factorizations of lengths $|U_X|$ and $|U_Y|$. Now examine the off-diagonal support of $R_X$: every column $j \in K \setminus U_X$ either has $|\supp(x_j)| = 1$ (contributing only to the diagonal of $R_X$) or belongs to $(K \setminus U_X) \cap K_X = T_X \cup (E_{\mathrm{ext}} \cap K_X)$. Therefore every nonzero off-diagonal entry of $R_X$ is covered by the auxiliary multigraph
+\[
+  \mathcal{E}_X := \bigl(X,\; \{e_X(j) : j \in T_X \cup (E_{\mathrm{ext}} \cap K_X)\}\bigr),
+\]
+which is connected (it contains the spanning tree $T_X$) and has
+\[
+  |\mathcal{E}_X| = |T_X| + |E_{\mathrm{ext}} \cap K_X| \le (v - 1) + |E_{\mathrm{ext}}| \le (v - 1) + 2 = v + 1
+\]
+edges. By Lemma~\ref{lem:sparse-elim}, $R_X$ admits a width-$3$ factorization of length $\rank(R_X)$. Symmetrically, $R_Y$ is covered by the connected multigraph $\mathcal{E}_Y$ on $Y$ with at most $w + 1$ edges, so Lemma~\ref{lem:sparse-elim} gives a width-$3$ factorization of $R_Y$ of length $\rank(R_Y)$.
+
+\medskip
+\noindent\textbf{Step 4: Rank-monotonicity count.}
+Consider the $(v+w) \times (v+w)$ block-diagonal PSD matrices
+\[
+  D := M_X[X] \oplus M_Y[Y], \qquad R := R_X \oplus R_Y \succeq 0, \qquad Q := Q_X \oplus Q_Y \succeq 0,
+\]
+which satisfy $D = R + Q$. Because the cross block vanishes by \eqref{eq:comp-cross-zero}, we have $D = \sum_{j \in K} \bigl(\begin{smallmatrix} x_j \\ y_j \end{smallmatrix}\bigr)\bigl(\begin{smallmatrix} x_j \\ y_j \end{smallmatrix}\bigr)^*$, whence $\rank(D) \le m_K$. Trivially $\rank(D) \le v + w$ as well, so $\rank(D) \le \min\{m_K, v + w\} = t$. By rank monotonicity for PSD sums,
+\[
+  \rank(R_X) + \rank(R_Y) = \rank(R) \le \rank(R + Q) = \rank(D) \le t.
+\]
+Combining the compressed factorizations of $R_X, R_Y$ with the set-aside terms $Q_X, Q_Y$ (and padding by zeros outside $X$ and $Y$) yields pure width-$3$ factorizations of $M_X$ and $M_Y$ of lengths $r_1 := \rank(R_X) + |U_X|$ and $r_2 := \rank(R_Y) + |U_Y|$, with combined length
+\[
+  r_1 + r_2 = \bigl(\rank(R_X) + \rank(R_Y)\bigr) + \bigl(|U_X| + |U_Y|\bigr) \le t + (m_K - t) = m_K.
+\]
+Summing over all components $K$ and adding back the pure columns completes the separation and proves $\frank_3^{\F}(B) + \frank_3^{\F}(C) \le m$. Together with \eqref{eq:subadd}, this establishes $\frank_3^{\F}(B \oplus C) = \frank_3^{\F}(B) + \frank_3^{\F}(C)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!80, rounded corners=3pt, fill=blue!4, align=center, inner sep=5pt, minimum height=1.05cm},
+  sbox/.style={draw=black!80, rounded corners=3pt, fill=teal!6, align=center, inner sep=5pt, minimum height=1.15cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+  \node[box, text width=3.6cm] (mix) {Mixed columns $J$\\$\sum_{j\in J} x_j y_j^* = 0$\\$|\supp x_j| + |\supp y_j| \le 3$};
+  \node[box, right=0.55cm of mix, text width=3.4cm] (comp) {Components $K$ of\\cross-position graph $H$\\($G_X, G_Y$ connected)};
+  \node[box, right=0.55cm of comp, text width=4.0cm] (mark) {Mark $t = \min\{m_K, v+w\}$\\cols $\supseteq T_X \cup T_Y$\\($\le 2$ extra cols $E_{\mathrm{ext}}$)};
+
+  \node[sbox, below=0.85cm of $(mix.south)!0.48!(comp.south)$, text width=6.5cm] (rem) {Remainder $R_X \oplus R_Y$: supergraphs\\$\mathcal{E}_X$ ($\le v+1$ edges), $\mathcal{E}_Y$ ($\le w+1$ edges)\\$\xrightarrow{\text{Lemma~\ref{lem:sparse-elim}}}$ $\rank(R_X)+\rank(R_Y) \le t$ cols};
+  \node[sbox, right=0.6cm of rem, text width=4.5cm] (aside) {Unmarked $2$-entry cols\\$Q_X$ ($|U_X|$), $Q_Y$ ($|U_Y|$):\\$|U_X| + |U_Y| \le m_K - t$};
+
+  \draw[arr] (mix) -- (comp);
+  \draw[arr] (comp) -- (mark);
+  \draw[arr] (mark.south) -- ++(0,-0.30) -| (rem.north);
+  \draw[arr] (mark.south) -- ++(0,-0.30) -| (aside.north);
+
+  \node[draw=black!70, dashed, rounded corners=3pt, fill=gray!5, below=0.7cm of $(rem.south)!0.5!(aside.south)$, inner sep=5pt] (tot)
+    {Pure width-$3$ factorizations of $M_X, M_Y$: total length $\le t + (m_K - t) = m_K$};
+  \draw[arr] (rem.south) -- ++(0,-0.26) -| ([xshift=-1.6cm]tot.north);
+  \draw[arr] (aside.south) -- ++(0,-0.26) -| ([xshift=1.6cm]tot.north);
+\end{tikzpicture}
+\caption{Overview of the unified separation proof of Theorem~\ref{thm:width3}.}
+\label{fig:proof-arch}
+\end{figure}
+
+\begin{proof}[Proof of Corollary~\ref{cor:finite-ds}]
+The direct-sum identity follows immediately from Theorem~\ref{thm:width3} by induction on $s$. For the matrix-graph statement, simultaneous row and column permutation puts $A$ into block-diagonal form indexed by the connected components of $G(A)$ without altering $\frank_3^{\F}(A)$ (\cite[Proposition~1(f)]{shaked2027}).
+\end{proof}
+
+\subsection{Linear-time constructive separation algorithm}\label{sec:algo}
+
+Notice that every step of the proof of Theorem~\ref{thm:width3} and Lemma~\ref{lem:sparse-elim} is completely constructive and requires no matrix inversions, eigenvalue decompositions, or combinatorial backtracking. Assume the input columns $z_1, \dots, z_m$ are supplied in sparse list form (each listing its at most $3$ nonzero coordinate--value pairs), so that all work takes place on active coordinates independent of the ambient dimensions $n_1, n_2$:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Component partitioning:} Each mixed column touches at most $2$ cross positions, so indexing active coordinates and cross positions, building the incidence lists of $H$, and finding its connected components via breadth-first search takes $O(m)$ arithmetic operations (and $O(m)$ expected time using hash tables on active coordinate indices, or $O(m \log m)$ deterministic worst-case time by sorting).
+  \item \textbf{Spanning trees and marking:} Within each component $K$ of size $m_K$, finding spanning trees $T_X \subseteq K_X$ and $T_Y \subseteq K_Y$ takes $O(m_K)$ time, and selecting up to $2$ additional marked columns from $K \setminus (T_X \cup T_Y)$ takes $O(1)$ time if unused column indices are retained during the traversal (or $O(m_K)$ time by scanning $K$).
+  \item \textbf{Sparse auxiliary-supergraph elimination:} In $\mathcal{E}_X$ (which has $v$ vertices and at most $v + 1$ edges), while $|V| \ge 3$ the handshaking inequality $2|E| \le 2|V| + 2 < 3|V|$ guarantees a vertex $u$ of multigraph degree $\deg(u) \le 2$ (hence at most $2$ distinct neighbors and at most $2$ incident edges). Eliminating $u$ removes all incident edges and adds a fill edge $\{p, q\}$ only when $u$ has $2$ distinct neighbors, so no remaining vertex's multigraph degree ever increases. Storing $\mathcal{E}_X$ in doubly linked incidence/adjacency lists (supporting constant-time edge deletion and parallel-aware fill-edge insertion) together with a queue of vertices of multigraph degree at most $2$ processes all $|V| \ge 3$ steps in deterministic $O(v)$ time, leaving a base case of $|V| \le 2$ vertices (which has at most $1$ distinct neighbor per vertex regardless of parallel edges and finishes in $O(1)$ time). Each elimination updates at most $4$ entries of $R_X$ (using only field arithmetic and one square root per positive pivot, or purely rational arithmetic for inputs over $\Q$ or $\Q[i]$ when outputting weighted rank-$1$ summands $d_j v_j v_j^*$ with $d_j > 0$). Thus eliminating $\mathcal{E}_X$ and $\mathcal{E}_Y$ takes $O(v + w) = O(m_K)$ arithmetic operations.
+\end{enumerate}
+Summing across all components yields a constructive algorithm separating any sparse width-$3$ factorization of $B \oplus C$ in $O(m)$ arithmetic operations.
+
+\clearpage
+%==============================================================================
+\section{Minimal Counterexamples for \texorpdfstring{$k = 4$}{k = 4} and All \texorpdfstring{$k \ge 5$}{k >= 5}}\label{sec:higher}
+%==============================================================================
+
+We now prove Theorems~\ref{thm:k4-ce} and~\ref{thm:general-k} together with the strict minimality result Proposition~\ref{prop:minimality}.
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:k4-ce}}{Theorem 1.3} (minimal order-\texorpdfstring{$7$}{7} witness at \texorpdfstring{$k = 4$}{k = 4})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k4-ce}]
+Let $y = (1, 2, 3, 5)^{\top} \in \Z^4$, $X \in \Z^{6 \times 4}$ be given by \eqref{eq:X-matrix}, $A = X X^{\top} \in \Z^{6\times 6}$, and $B = [y^{\top} y] = [39]$. Explicitly,
+\[
+  A = \begin{pmatrix}
+    5 & 6 & 10 & -3 & -5 & 0 \\
+    6 & 10 & 15 & 2 & 0 & -5 \\
+    10 & 15 & 26 & 0 & 2 & 3 \\
+    -3 & 2 & 0 & 13 & 15 & -10 \\
+    -5 & 0 & 2 & 15 & 29 & 6 \\
+    0 & -5 & 3 & -10 & 6 & 34
+  \end{pmatrix}.
+\]
+Clearly $A \succeq 0$ and $B \succeq 0$. Moreover, $X y = 0$ because $(X y)_{ij} = y_j y_i - y_i y_j = 0$ for all $1 \le i < j \le 4$. Setting $Z := \bigl(\begin{smallmatrix} X \\ y^{\top} \end{smallmatrix}\bigr) \in \Z^{7 \times 4}$, we have
+\[
+  Z Z^* = \begin{pmatrix} X X^{\top} & X y \\ y^{\top} X^{\top} & y^{\top} y \end{pmatrix} = A \oplus B.
+\]
+Each column of $X$ has exactly $3$ nonzero entries and each entry of $y^{\top}$ is nonzero, so every column of $Z$ has support size $4$. Hence $\frank_4^{\F}(A \oplus B) \le 4$, $\frank_4^{\F}(A) \le 4$, and $\frank_4^{\F}(B) = 1$.
+
+To verify that $A \oplus B$ has exact factor width $3$ (and thus satisfies the hypothesis of Question~2 at $k = 4$), note first that $A = X X^{\top}$ has factor width at most $3$ (each column of $X$ has support $3$) and $B = [39]$ has factor width $1$, so $A \oplus B$ has factor width at most $3$. On the other hand, the leading $3\times 3$ submatrix of the comparison matrix $M(A)$ satisfies
+\[
+  (2, 1, 1)
+  \begin{pmatrix} 5 & -6 & -10 \\ -6 & 10 & -15 \\ -10 & -15 & 26 \end{pmatrix}
+  \begin{pmatrix} 2 \\ 1 \\ 1 \end{pmatrix}
+  = 56 - 94 = -38 < 0,
+\]
+so $M(A)$ is not positive semidefinite; by \cite[Proposition~3]{shaked2027}, $A$ (and hence $A \oplus B$) has factor width strictly greater than $2$, hence exactly $3$.
+
+It remains to compute $\rank(A) = 3$ and prove $\frank_4^{\F}(A) \ge 4$ over both $\F = \R$ and $\F = \C$ (which simultaneously forces $\frank_4^{\F}(A \oplus B) \ge \rank(A \oplus B) = 4$, giving equality $\frank_4^{\F}(A \oplus B) = 4$ and $\frank_4^{\F}(A) = 4$).
+
+\medskip
+\noindent\textbf{Step 1: Gram identity and unitary parametrization.}
+Direct calculation confirms the exact identity
+\begin{equation}\label{eq:XtX}
+  X^{\top} X = 39 I_4 - y y^{\top}.
+\end{equation}
+(Indeed, the $(i, i)$ diagonal entry of $X^{\top} X$ is $\sum_{j \neq i} y_j^2 = 39 - y_i^2$, and for $i \neq j$ the $(i, j)$ entry comes solely from row $\{i, j\}$ and equals $-y_i y_j$.) Consequently, $\ker(X) = \mathrm{span}(y)$ and $\rank(A) = \rank(X) = 3$.
+
+Suppose for contradiction that $A$ admits a width-$4$ factorization $A = V V^*$ with $V \in \F^{6 \times 3}$ (if $V$ has fewer than $3$ columns, pad with zero columns to length $3$, which is impossible since $\rank(A) = 3$). Define $U := \frac{1}{39} X^{\top} V \in \F^{4 \times 3}$. Since $y^{\top} X^{\top} = (Xy)^{\top} = 0$, every column of $U$ lies in $y^{\perp} := \{u \in \F^4 : y^{\top} u = 0\}$. Using \eqref{eq:XtX} and $V V^* = X X^{\top}$, we obtain
+\[
+  U U^* = \frac{1}{39^2} X^{\top} (V V^*) X = \frac{1}{39^2} (X^{\top} X)^2 = \frac{1}{39^2}(39 I_4 - y y^{\top})^2 = I_4 - \frac{1}{39} y y^{\top},
+\]
+where we used $(y y^{\top})^2 = (y^{\top} y)\, y y^{\top} = 39\, y y^{\top}$. Furthermore, because $A^2 = X (X^{\top} X) X^{\top} = X (39 I_4 - y y^{\top}) X^{\top} = 39 X X^{\top} = 39 A$ and $X U U^* X^{\top} = X (I_4 - \frac{1}{39} y y^{\top}) X^{\top} = X X^{\top} = A$, we have
+\begin{align*}
+  (V - X U)(V - X U)^* &= V V^* - X U V^* - V U^* X^{\top} + X U U^* X^{\top} \\
+                       &= A - \tfrac{1}{39} A^2 - \tfrac{1}{39} A^2 + A = 2A - \tfrac{2}{39} A^2 = 0.
+\end{align*}
+Therefore $V = X U$ identically. Next, let $W := U^* U - I_3 \in \F^{3\times 3}$. Since $U U^*$ is an orthogonal projector of trace $\tr(I_4 - \frac{1}{39} y y^{\top}) = 4 - 1 = 3$, we have $(U U^*)^2 = U U^*$ and $\tr(U^* U) = \tr(U U^*) = 3$, whence
+\[
+  \tr(W W^*) = \tr\!\bigl((U^* U)^2 - 2 U^* U + I_3\bigr) = \tr\bigl((U U^*)^2\bigr) - 2\tr(U U^*) + 3 = 3 - 6 + 3 = 0.
+\]
+Since $\tr(W W^*) = \sum_{i,j} |W_{ij}|^2 = 0$, we conclude $W = 0$, i.e., $U^* U = I_3$.
+
+Thus the first two columns $u^{(1)}, u^{(2)} \in \F^4$ of $U$ are nonzero, orthogonal ($u^{(1)*} u^{(2)} = 0$), lie in $y^{\perp}$, and satisfy $|\supp(X u^{(r)})| \le 4$ for $r \in \{1, 2\}$.
+
+\medskip
+\noindent\textbf{Step 2: Classification of the $7$ admissible cut lines.}
+Let $u \in y^{\perp} \setminus \{0\}$ satisfy $|\supp(X u)| \le 4$. Because $X$ has $6$ rows, at least $6 - 4 = 2$ coordinates of $X u$ vanish. For each pair $1 \le i < j \le 4$,
+\[
+  (X u)_{ij} = y_j u_i - y_i u_j = 0 \;\iff\; \frac{u_i}{y_i} = \frac{u_j}{y_j}.
+\]
+Define the four ratios $\alpha_i := u_i / y_i \in \F$ ($i = 1, 2, 3, 4$). At least two distinct pairs among $\{1, 2, 3, 4\}$ have equal ratios: either three indices share a common ratio, or the four indices split into two disjoint pairs of equal ratios. In either case, the multiset $\{\alpha_1, \alpha_2, \alpha_3, \alpha_4\}$ assumes at most two distinct values. It cannot be constant, since $\alpha_1 = \alpha_2 = \alpha_3 = \alpha_4 = c$ gives $u = c y$, contradicting $y^{\top} u = 0$ and $u \neq 0$.
+
+Consequently, there exists a unique nonempty proper subset $S \subsetneq \{1, 2, 3, 4\}$ with $4 \notin S$---that is, a nonempty subset $S \subseteq \{1, 2, 3\}$ (giving $2^3 - 1 = 7$ possibilities)---such that $\alpha_i = \alpha$ for $i \in S$ and $\alpha_i = \beta$ for $i \notin S$ with $\alpha \neq \beta$. Writing $p_i := y_i^2$, $P := \sum_{i=1}^4 p_i = 39$, and $p_S := \sum_{i \in S} p_i$, the orthogonality condition $0 = y^{\top} u = \alpha p_S + \beta (P - p_S)$ forces $\beta = -\frac{p_S}{P - p_S} \alpha$, so $u$ is a nonzero scalar multiple in $\F$ of the real \emph{cut vector}
+\[
+  u_S := \diag(y)\!\left(\1_S - \frac{p_S}{39}\1\right) \in \R^4.
+\]
+
+\medskip
+\noindent\textbf{Step 3: Arithmetic non-orthogonality of all $21$ pairs.}
+For any two nonempty subsets $S, T \subseteq \{1, 2, 3\}$, a direct expansion gives
+\[
+  39\, u_S^{\top} u_T = 39\sum_{i=1}^{4} p_i \!\left(\1_{i \in S} - \frac{p_S}{39}\right)\!\left(\1_{i \in T} - \frac{p_T}{39}\right) = 39\, p_{S \cap T} - p_S p_T.
+\]
+Because $(p_1, p_2, p_3) = (1, 4, 9)$, the seven subset masses $p_S$ for $\emptyset \neq S \subseteq \{1, 2, 3\}$ are
+\[
+  p_{\{1\}} = 1,\;\; p_{\{2\}} = 4,\;\; p_{\{1,2\}} = 5,\;\; p_{\{3\}} = 9,\;\; p_{\{1,3\}} = 10,\;\; p_{\{2,3\}} = 13,\;\; p_{\{1,2,3\}} = 14.
+\]
+If $u_S^{\top} u_T = 0$, then $39 = 3 \cdot 13$ must divide $p_S p_T$. Among the seven masses, only $p_{\{2,3\}} = 13$ is divisible by $13$, and only $p_{\{3\}} = 9$ is divisible by $3$. Thus the unique pair $\{S, T\}$ for which $39 \mid p_S p_T$ is $S = \{3\}, T = \{2, 3\}$, for which
+\[
+  39\, p_{S \cap T} - p_S p_T = 39 \cdot 9 - 9 \cdot 13 = 234 \neq 0.
+\]
+(For $S = T$, $u_S^{\top} u_S > 0$ since $u_S \neq 0$.) Therefore $u_S^{\top} u_T \neq 0$ for all $S, T$. Since $u^{(1)} = c_1 u_S$ and $u^{(2)} = c_2 u_T$ with $c_1, c_2 \in \F \setminus \{0\}$ and real vectors $u_S, u_T$, we have
+\[
+  u^{(1)*} u^{(2)} = \overline{c_1} c_2 (u_S^{\top} u_T) \neq 0
+\]
+over both $\F = \R$ and $\F = \C$, contradicting $U^* U = I_3$. Hence $\frank_4^{\F}(A) \ge 4$, completing the proof.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Proposition~\ref{prop:minimality}}{Proposition 1.4} (strict minimality)}
+
+\begin{proof}[Proof of Proposition~\ref{prop:minimality}]
+Let $B \oplus C = Z Z^*$ be a minimal width-$4$ factorization with $m = \frank_4^{\F}(B \oplus C)$ columns, partitioned into $p_B$ pure-$B$ columns, $p_C$ pure-$C$ columns, and $m_0$ mixed columns $Z_{\mathrm{mix}} = \bigl(\begin{smallmatrix} X \\ Y \end{smallmatrix}\bigr)$ ($p_B + p_C + m_0 = m$). Set $B_{\mathrm{mix}} := X X^*$ and $C_{\mathrm{mix}} := Y Y^*$. By subadditivity \eqref{eq:subadd}, it suffices to show $\frank_4^{\F}(B_{\mathrm{mix}}) + \frank_4^{\F}(C_{\mathrm{mix}}) \le m_0$, since then $\frank_4^{\F}(B) + \frank_4^{\F}(C) \le p_B + \frank_4^{\F}(B_{\mathrm{mix}}) + p_C + \frank_4^{\F}(C_{\mathrm{mix}}) \le m$. If $m_0 = 0$, this is trivial, so assume $m_0 \ge 1$.
+
+Let $v$ and $w$ be the numbers of nonzero (active) rows of $X$ and $Y$, respectively. Every active row $i$ of $X$ has at least two nonzero entries: if $X_{ij} \neq 0$ were the sole nonzero entry in row $i$, then choosing $k$ with $Y_{kj} \neq 0$ (as column $j$ is mixed) would give $(X Y^*)_{ik} = X_{ij} \overline{Y_{kj}} \neq 0$, contradicting $X Y^* = 0$. Symmetrically, every active row of $Y$ has at least two nonzero entries. Counting nonzeros across the $m_0$ mixed columns gives
+\begin{equation}\label{eq:double-count}
+  2(v + w) \le 4 m_0 \implies v + w \le 2 m_0.
+\end{equation}
+
+\medskip
+\noindent\textbf{Case 1: $v \le 4$ and $w \le 4$.}
+Then $B_{\mathrm{mix}}$ and $C_{\mathrm{mix}}$ are zero outside principal submatrices of orders $v \le 4$ and $w \le 4$, so by \cite[Proposition~1(a)]{shaked2027},
+\[
+  \frank_4^{\F}(B_{\mathrm{mix}}) + \frank_4^{\F}(C_{\mathrm{mix}}) = \rank(B_{\mathrm{mix}}) + \rank(C_{\mathrm{mix}}) = \rank(B_{\mathrm{mix}} \oplus C_{\mathrm{mix}}) \le m_0.
+\]
+
+\medskip
+\noindent\textbf{Case 2: $m \le 3$.}
+Then $m_0 \le m \le 3$, so \eqref{eq:double-count} gives $v + w \le 6$. Because $m_0 \ge 1$, both $v \ge 1$ and $w \ge 1$. If $w = 1$, then every mixed column has $1$ nonzero entry in $Y$ and at most $3$ in $X$, so counting nonzeros in $X$ gives $2v \le 3 m_0 \le 9$, hence $v \le 4$. By symmetry, $v = 1$ implies $w \le 4$. Therefore $v \le 4$ and $w \le 4$, which reduces to Case~1.
+
+\medskip
+\noindent\textbf{Case 3: $n_1 + n_2 \le 6$.}
+Then $v + w \le n_1 + n_2 \le 6$. Unless $\{v, w\} = \{5, 1\}$, we have $v \le 4$ and $w \le 4$, which is Case~1. Without loss of generality assume $v = 5$ and $w = 1$. Restricting to the active coordinates, $X \in \F^{5 \times m_0}$ has every column of support at most $3$, $Y \in \F^{1 \times m_0}$ has every entry nonzero, and $X Y^* = 0$. Counting nonzeros in $X$ gives $3 m_0 \ge 2 \cdot 5 = 10$, hence $m_0 \ge 4$. Since $\frank_4^{\F}(C_{\mathrm{mix}}) = 1$, it suffices to show $\frank_4^{\F}(B_{\mathrm{mix}}) \le m_0 - 1$.
+
+\emph{Subcase 3a: Some $3$-element subset $S \subset \{1, 2, 3, 4, 5\}$ never occurs as the support of a column of $X$.}
+Then every column of the $3 \times m_0$ submatrix $X_S$ has at most $2$ nonzero entries, so $B_{\mathrm{mix}}[S] = X_S X_S^*$ is a $3 \times 3$ positive semidefinite matrix of factor width at most $2$. By Shaked-Monderer's formula \cite[Theorem~4]{shaked2027} ($\frank_2(M) = |E(G(M))| + (\text{number of nonsingular tree components})$), every $3 \times 3$ factor-width-$2$ matrix satisfies $\frank_2^{\F}(B_{\mathrm{mix}}[S]) \le 3$ (checking $0, 1, 2, 3$ edges on $3$ vertices gives at most $3$ in every case). Thus $B_{\mathrm{mix}}[S] = W_S W_S^*$ for some $W_S \in \F^{3 \times 3}$ whose columns each have at most $2$ nonzero entries.
+
+Let $Q \in \F^{m_0 \times (m_0 - 1)}$ have columns forming an orthonormal basis of $(Y^*)^{\perp} \subset \F^{m_0}$, so $Q^* Q = I_{m_0 - 1}$ and $Q Q^* = I_{m_0} - Y^* Y / \|Y\|_2^2$. Since $X Y^* = 0$, setting $\widehat{X} := X Q \in \F^{5 \times (m_0 - 1)}$ gives $\widehat{X} \widehat{X}^* = X Q Q^* X^* = X X^* = B_{\mathrm{mix}}$ and $\widehat{X}_S \widehat{X}_S^* = B_{\mathrm{mix}}[S]$. Because $m_0 - 1 \ge 3$, pad $W_S$ with $m_0 - 4$ zero columns to obtain $\widetilde{W}_S := (W_S \;\, 0) \in \F^{3 \times (m_0 - 1)}$, which satisfies $\widetilde{W}_S \widetilde{W}_S^* = \widehat{X}_S \widehat{X}_S^*$. The linear map sending each column of $\widehat{X}_S^*$ to the corresponding column of $\widetilde{W}_S^*$ preserves inner products (since $(\widehat{X}_S^*)^* \widehat{X}_S^* = \widehat{X}_S \widehat{X}_S^* = \widetilde{W}_S \widetilde{W}_S^* = (\widetilde{W}_S^*)^* \widetilde{W}_S^*$), so it extends to a unitary matrix $U^* \in \F^{(m_0 - 1) \times (m_0 - 1)}$ satisfying $U^* \widehat{X}_S^* = \widetilde{W}_S^*$, i.e., $\widehat{X}_S U = \widetilde{W}_S$. Setting $V := \widehat{X} U \in \F^{5 \times (m_0 - 1)}$, we have $V V^* = \widehat{X} \widehat{X}^* = B_{\mathrm{mix}}$, while the submatrix of $V$ on rows $S$ equals $\widetilde{W}_S$, whose every column has at least one zero entry in $S$. Hence every column of $V$ has support at most $5 - 1 = 4$, giving $\frank_4^{\F}(B_{\mathrm{mix}}) \le m_0 - 1$.
+
+\emph{Subcase 3b: All $\binom{5}{3} = 10$ triples occur among the column supports of $X$.}
+Pick four distinct columns of $X$ with supports $\{1,2,3\}, \{1,2,4\}, \{1,3,4\}, \{2,3,4\}$ and three distinct columns with supports $\{1,2,5\}, \{1,3,5\}, \{2,3,5\}$. Let $S_4$ be the sum of $x_j x_j^*$ over the first four columns; $S_4 \succeq 0$ is supported on $\{1,2,3,4\}$. One Cholesky step at coordinate $4$ writes $S_4 = w w^* + R_{123}$, where $|\supp(w)| \le 4$ (with $w = 0$ if $(S_4)_{44} = 0$) and $R_{123} \succeq 0$ is supported on $\{1,2,3\}$. Adding $R_{123}$ to the sum of $x_j x_j^*$ over the three columns $\{1,2,5\}, \{1,3,5\}, \{2,3,5\}$ yields a PSD matrix supported on the $4$-element set $\{1,2,3,5\}$, which by Cholesky has a width-$4$ factorization of length at most $4$. Thus these $7$ columns of $X$ can be replaced by at most $1 + 4 = 5$ width-$4$ columns; keeping the remaining $m_0 - 7$ columns unchanged yields $\frank_4^{\F}(B_{\mathrm{mix}}) \le m_0 - 2 < m_0 - 1$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:general-k}}{Theorem 1.5} (strictly minimal witnesses for all \texorpdfstring{$k \ge 5$}{k >= 5})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general-k}]
+Fix an integer $k \ge 5$ and $\F \in \{\R, \C\}$. Let $y := (1, 1, 1)^{\top} \in \Z^3$, and let $X_k \in \Z^{(k+1) \times 3}$ have two copies of $(1, -1, 0)$, two copies of $(1, 0, -1)$, and $k - 3 \ge 2$ copies of $(0, 1, -1)$. Set $A_k := X_k X_k^{\top} \in \Z^{(k+1)\times(k+1)}$ and $B_k := [y^{\top} y] = [3] \in \Z^{1 \times 1}$.
+
+Clearly $A_k \succeq 0$ and $B_k \succeq 0$. Every row of $X_k$ sums to $0$, so $X_k y = 0$. Setting $Z_k := \bigl(\begin{smallmatrix} X_k \\ y^{\top} \end{smallmatrix}\bigr) \in \Z^{(k+2)\times 3}$, we obtain
+\[
+  Z_k Z_k^* = \begin{pmatrix} X_k X_k^{\top} & X_k y \\ y^{\top} X_k^{\top} & y^{\top} y \end{pmatrix} = A_k \oplus B_k.
+\]
+The three columns of $X_k$ have support sizes $2 + 2 = 4$, $2 + (k - 3) = k - 1$, and $2 + (k - 3) = k - 1$. Since $k \ge 5$, each column of $X_k$ has at most $k - 1$ nonzero entries and $B_k = [3]$ has factor width $1 \le k - 1$, so $A_k \oplus B_k$ has factor width at most $k - 1 < k$. Adjoining $y^{\top}$ gives column supports $5, k, k \le k$ in $Z_k$, whence $\frank_k^{\F}(A_k \oplus B_k) \le 3$, $\frank_k^{\F}(A_k) \le 3$, and $\frank_k^{\F}(B_k) = 1$.
+
+Since rows $(1, -1, 0)$ and $(1, 0, -1)$ of $X_k$ are linearly independent and $X_k y = 0$, we have $\rank(A_k) = \rank(X_k) = 2$ and $\rank(A_k \oplus B_k) = 2 + 1 = 3$. Together with $\frank_k^{\F}(A_k \oplus B_k) \le 3$, this gives $\frank_k^{\F}(A_k \oplus B_k) = 3$.
+
+To prove $\frank_k^{\F}(A_k) \ge 3$, observe that every entry $(A_k)_{ij}$ is the inner product of two rows drawn from $\{(1, -1, 0), (1, 0, -1), (0, 1, -1)\}$, which equals $2$ for identical rows and $\pm 1$ for distinct rows; in particular, $(A_k)_{ij} \neq 0$ for every $1 \le i, j \le k + 1$. Suppose for contradiction that $A_k$ admits a width-$k$ factorization with at most $2$ columns: $A_k = v_1 v_1^* + v_2 v_2^*$ with $v_1, v_2 \in \F^{k+1}$ and $|\supp(v_1)|, |\supp(v_2)| \le k$ (padding with zero columns if fewer than $2$). Because $k < k + 1$, there exist indices $i, j \in \{1, \dots, k + 1\}$ such that $(v_1)_i = 0$ and $(v_2)_j = 0$. Then
+\[
+  (A_k)_{ij} = (v_1)_i \overline{(v_1)_j} + (v_2)_i \overline{(v_2)_j} = 0,
+\]
+contradicting $(A_k)_{ij} \in \{-1, 1, 2\}$. Hence $\frank_k^{\F}(A_k) = 3$, and therefore
+\[
+  \frank_k^{\F}(A_k \oplus B_k) = 3 \;<\; 4 = 3 + 1 = \frank_k^{\F}(A_k) + \frank_k^{\F}(B_k)
+\]
+over both $\F = \R$ and $\F = \C$.
+
+\medskip
+\noindent\textbf{Universal strict minimality bounds (all $k \ge 1$).}
+Let $k \ge 1$ and let $B \in \F^{n_1 \times n_1}$, $C \in \F^{n_2 \times n_2}$ be positive semidefinite matrices such that $B \oplus C$ has factor width at most $k$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Total order $n_1 + n_2 \le k + 1$:} If $n_1 = 0$ or $n_2 = 0$, the empty block contributes $0$ and additivity is trivial. Otherwise $n_1 \ge 1$ and $n_2 \ge 1$, so $n_1 \le k$ and $n_2 \le k$. By \cite[Proposition~1(a)]{shaked2027}, $\frank_k^{\F}(B) = \rank(B)$ and $\frank_k^{\F}(C) = \rank(C)$, so \eqref{eq:subadd} collapses to $\frank_k^{\F}(B \oplus C) = \frank_k^{\F}(B) + \frank_k^{\F}(C)$.
+  \item \emph{Length $\frank_k^{\F}(B \oplus C) \le 2$:} If $B = 0$, restricting any width-$k$ factorization of $0 \oplus C$ to the $C$-coordinates cannot increase column support sizes, yielding $\frank_k^{\F}(0 \oplus C) = \frank_k^{\F}(C) = \frank_k^{\F}(0) + \frank_k^{\F}(C)$; symmetrically if $C = 0$. Assume therefore that $B \neq 0$ and $C \neq 0$, so $\rank(B) \ge 1$ and $\rank(C) \ge 1$. Since $\rank(B) + \rank(C) = \rank(B \oplus C) \le \frank_k^{\F}(B \oplus C) \le 2$, we must have $\rank(B) = \rank(C) = 1$. Now any nonzero rank-$1$ PSD matrix $M \succeq 0$ of factor width at most $k$ satisfies $\frank_k^{\F}(M) = 1$: indeed, write $M = u u^*$ ($u \neq 0$) and let $M = \sum_{j=1}^{r} v_j v_j^*$ be any width-$k$ factorization with some $v_{j_0} \neq 0$. For every $w \in u^{\perp}$, $0 = w^* M w = \sum_{j=1}^{r} |w^* v_j|^2$, so $v_{j_0} \in (u^{\perp})^{\perp} = \mathrm{span}(u)$. Hence $u$ is a nonzero scalar multiple of $v_{j_0}$, so $|\supp(u)| = |\supp(v_{j_0})| \le k$ and $M = u u^*$ is itself a length-$1$ width-$k$ factorization. Applying this to $B$ and $C$ yields $\frank_k^{\F}(B) = \frank_k^{\F}(C) = 1$, whence $2 = \rank(B \oplus C) \le \frank_k^{\F}(B \oplus C) \le \frank_k^{\F}(B) + \frank_k^{\F}(C) = 2$, establishing equality. \qedhere
+\end{itemize}
+\end{proof}
+
+%==============================================================================
+\section{Machine-Checked Lean~4 Formalization and Exact Verification}\label{sec:lean}
+%==============================================================================
+
+To eliminate any possibility of overlooked edge cases (such as zero pivots, parallel edges, off-diagonal cancellations, complex conjugation errors, or index-type subtleties), we formalized and machine-checked the core additivity, counterexample, and universal-minimality results in Lean~4 (\texttt{v4.36.0}) \cite{demoura2021} using Mathlib \cite{mathlib2020}, with zero \texttt{sorry} placeholders and no custom axioms. Specifically, the Lean~4 library certifies Lemma~\ref{lem:sparse-elim}, Theorem~\ref{thm:width3}, the finite direct-sum identity of Corollary~\ref{cor:finite-ds} (in $\N_\infty$ form), Theorem~\ref{thm:k4-ce} (PSD certification of $A$ and $B=[39]$, $\rank(A)=3$, exact factor width~$3$, and exact $\frank_4$ values over $\R$ and $\C$), and for Theorem~\ref{thm:general-k}, PSD certification of $A_k$ and $B_k=[3]$, the exact inequality $\frank_k^{\F}(A_k \oplus B_k) = 3 < 4 = 3 + 1 = \frank_k^{\F}(A_k) + \frank_k^{\F}(B_k)$ for every $k \ge 5$ over $\R$ and $\C$, and both universal minimality bounds ($n_1 + n_2 \le k + 1$ and $\frank_k^{\F}(B \oplus C) \le 2$) for all $k \ge 1$. The auxiliary observations $\rank([39]) = 1$, $\rank(A_k) = 2$, $\rank(B_k) = 1$, and the stronger factor-width bound $\le k - 1$ for $A_k \oplus B_k$, together with the matrix-graph connected-component specialization of Corollary~\ref{cor:finite-ds}, Proposition~\ref{prop:minimality}'s $k = 4$-specific $n_1 + n_2 \le 6$ and $m \le 3$ exclusion, and Section~\ref{sec:algo}'s asymptotic complexity analysis, are proved analytically in the manuscript.
+
+\subsection{Architecture and axiom audit of the Lean~4 library}
+
+The Lean~4 package \texttt{FactorWidth3} comprises approximately $4{,}000$ lines across six modules:
+
+\begin{table}[ht]
+\centering
+\caption{Structure of the Lean~4 + Mathlib formalization (\texttt{v4.36.0}, $0$ \texttt{sorry}, standard axioms only).}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.5cm} >{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+Module & Key Verified Declarations & Mathematical Content \\
+\midrule
+\texttt{Defs.lean} &
+  \texttt{HasWidthKFactorization}, \texttt{frank}, \texttt{frankNat},
+  \texttt{isPSD\_\allowbreak iff\_\allowbreak posSemidef\_\allowbreak real/complex},
+  \texttt{hasWidthKFactorization\_\allowbreak iff\_\allowbreak mul\_\allowbreak conjTranspose},
+  \texttt{frank\_\allowbreak submatrix\_\allowbreak equiv} &
+  Equivalence with $A = V V^*$, equivalence with Mathlib \texttt{Matrix.PosSemidef}, and reindexing invariance \\
+\addlinespace[4pt]
+\texttt{SparseElim.lean} &
+  \texttt{sparse\_\allowbreak elimination\_\allowbreak lemma} &
+  Lemma~\ref{lem:sparse-elim} over arbitrary \texttt{[RCLike $\mathbb{K}$]} \\
+\addlinespace[4pt]
+\texttt{MainTheorem.lean} &
+  \texttt{exists\_\allowbreak separated\_\allowbreak width3\_\allowbreak factorization},
+  \texttt{frank3\_\allowbreak directSum}, \texttt{frankNat3\_\allowbreak directSum},
+  \texttt{frank3\_\allowbreak directSum\_\allowbreak real/complex},
+  \texttt{frank3\_\allowbreak blockDiagonal'} &
+  Theorem~\ref{thm:width3} in $\N_\infty$ and $\N$ forms ($\R$ and $\C$), plus the finite direct-sum identity of Corollary~\ref{cor:finite-ds} ($\N_\infty$ form) \\
+\addlinespace[4pt]
+\texttt{CounterexampleK4.lean} &
+  \texttt{frank4\_\allowbreak directSum\_\allowbreak counterexample\_\allowbreak exact\_\allowbreak real/complex},
+  \texttt{A\_k4\_\allowbreak posSemidef\_\allowbreak real/complex},
+  \texttt{B\_k4\_\allowbreak posSemidef\_\allowbreak real/complex},
+  \texttt{A\_k4\_rank}, \texttt{directSum\_k4\_\allowbreak exact\_\allowbreak factorWidth3} &
+  Theorem~\ref{thm:k4-ce} ($4 < 4 + 1 = 5$) over $\R$ and $\C$, Mathlib \texttt{PosSemidef} proofs, $\rank(A) = 3$, and exact factor width $3$ \\
+\addlinespace[4pt]
+\texttt{CounterexampleK5.lean} &
+  \texttt{frank\_ge5\_\allowbreak directSum\_\allowbreak counterexample\_\allowbreak exact\_\allowbreak real/complex},
+  \texttt{A\_k5\_\allowbreak posSemidef\_\allowbreak real/complex},
+  \texttt{B\_k5\_\allowbreak posSemidef\_\allowbreak real/complex},
+  \texttt{frank\_\allowbreak directSum\_\allowbreak of\_\allowbreak total\_\allowbreak order\_le},
+  \texttt{frank\_\allowbreak directSum\_\allowbreak of\_\allowbreak length\_\allowbreak le\_two} &
+  Theorem~\ref{thm:general-k} core statements: PSD of $A_k, B_k$, exact $\frank_k$ gap ($3 < 3 + 1 = 4$) for all $k \ge 5$ over $\R, \C$, and universal minimality bounds ($n_1+n_2 \le k+1$, $m \le 2$) for all $k \ge 1$ \\
+\addlinespace[4pt]
+\texttt{CheckAxioms.lean} &
+  \texttt{\#print axioms} for $30$ main exported declarations &
+  Certifies only \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On every matrix of factor width at most $k$, the formalized definitions agree exactly with \cite[Section~2.2]{shaked2027} (with \texttt{frank} returning $\top \in \N_\infty$ outside that domain and coinciding with the natural-number rank \texttt{frankNat} via \texttt{frank\_eq\_coe\_frankNat}). In particular,
+\texttt{hasWidthKFactorization\_\allowbreak iff\_\allowbreak mul\_\allowbreak conjTranspose}
+proves equivalence between the rank-one outer product sum $\sum_{j=1}^{m} v_j v_j^*$ and the matrix equation $A = V V^*$ with at most $k$ nonzero entries per column; \texttt{isPSD\_\allowbreak iff\_\allowbreak posSemidef\_\allowbreak real} and \texttt{isPSD\_\allowbreak iff\_\allowbreak posSemidef\_\allowbreak complex} prove exact equivalence with Mathlib's \texttt{Matrix.PosSemidef}; and \texttt{frank\_\allowbreak submatrix\_\allowbreak equiv} proves invariance under coordinate permutations and canonical block-index equivalences $\mathrm{Fin}(n_1 + n_2) \simeq \mathrm{Fin}\,n_1 \oplus \mathrm{Fin}\,n_2$. Running \texttt{lake build FactorWidth3 FactorWidth3.CheckAxioms} compiles cleanly with zero errors and confirms that all $30$ audited declarations in \texttt{CheckAxioms.lean} depend solely on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+\subsection{Exact zero-floating-point Python verification}
+
+Complementing the formal proof, the standalone Python~3 verification script \texttt{code/verify\_all.py} (standard library only) uses strictly exact arithmetic over $\Q$ (\texttt{fractions.Fraction}), Gaussian rationals $\Q[i]$, and integer nanosecond timing (\texttt{time.perf\_counter\_ns})---with zero floating-point operations anywhere in the script and explicit runtime checks enforced even under \texttt{python3 -O}---to validate the mathematical constructions using simple dense/list data structures (rather than implementing the queue-based $O(m)$ structures of Section~\ref{sec:algo}). Running in a few seconds on a standard laptop, it executes four independent checks:
+\begin{enumerate}[leftmargin=1.8em]
+  \item $1{,}203$ exact constructive width-$3$ separation tests ($600$ randomized real $\Q$ instances, $600$ randomized complex Hermitian $\Q[i]$ instances, and $3$ explicit adversarial boundary cases featuring parallel-edge cancellations, hitting $463$ terminal zero pivots), verifying exact Gram reconstruction, width $\le 3$, positive weights, and total length $\le m$ with $0$ failures;
+  \item $3$ direct Lemma~\ref{lem:sparse-elim} adversarial supergraph tests over $\Q$ and $\Q[i]$ (including a parallel-edge supergraph) explicitly triggering $5$ nonterminal zero pivots ($1$ initial and $4$ Schur-induced, while $|V| \ge 2$);
+  \item exhaustive verification of the multiplicity-sensitive multigraph update of Lemma~\ref{lem:sparse-elim} across all $11{,}251$ labelled connected simple graphs with $1 \le v \le 6$ and $e \le v + 1$;
+  \item exact symbolic certification of Theorem~\ref{thm:k4-ce} (recovering all $7$ cut lines from the $15$ pairs of row constraints and verifying non-orthogonality of all $21$ pairs) together with the cross-cancellation $X_k y = 0$, column supports $(5, k, k)$, rank $2$, and strict nonvanishing of all entries of $A_k$ in Theorem~\ref{thm:general-k} for every $5 \le k \le 30$.
+\end{enumerate}
+
+%==============================================================================
+\section*{Declarations}
+%==============================================================================
+
+\paragraph{Declaration of competing interest.}
+The author declares that there are no competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\paragraph{Data and code availability.}
+The Lean~4 formalization (\texttt{lean/}) and standalone exact rational verification script (\texttt{code/verify\_all.py}) are publicly archived on Zenodo at \url{https://doi.org/10.5281/zenodo.25126761} (concept DOI resolving to the latest version).
+
+\paragraph{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.}
+During the preparation of this work, the author used large language models as research, coding, and writing assistants for proof exploration, Lean~4 formalization drafting, verification script development, literature checking, and language polishing. Every mathematical proof in this manuscript is elementary; the core additivity, counterexample, and universal-minimality theorems detailed in Section~\ref{sec:lean} have been independently machine-checked by the Lean~4 kernel (\texttt{v4.36.0} + Mathlib) with zero \texttt{sorry} and standard axioms only, and the author reviewed, verified, and takes full responsibility for all contents of the publication.
+
+%==============================================================================
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+%==============================================================================
+
+\bibitem{berman1998}
+A.~Berman and N.~Shaked-Monderer,
+Remarks on completely positive matrices,
+\textit{Linear Multilinear Algebra} 44 (2) (1998), 149--163.
+
+\bibitem{boman2005}
+E.~G. Boman, D.~Chen, O.~Parekh, and S.~Toledo,
+On factor width and symmetric $H$-matrices,
+\textit{Linear Algebra Appl.} 405 (2005), 239--248.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in: A.~Platzer and G.~Sutcliffe (Eds.), \textit{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science, vol.~12699, Springer, Cham, 2021, pp.~625--635.
+
+\bibitem{drew1994}
+J.~H. Drew, C.~R. Johnson, and R.~Loewy,
+Completely positive matrices associated with $M$-matrices,
+\textit{Linear Multilinear Algebra} 37 (4) (1994), 303--310.
+
+\bibitem{johnston2025}
+N.~Johnston, S.~Moein, and S.~Plosker,
+The factor width rank of a matrix,
+\textit{Linear Algebra Appl.} 716 (2025), 32--59.
+
+\bibitem{mathlib2020}
+The mathlib Community,
+The Lean mathematical library,
+in: \textit{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, New York, 2020, pp.~367--381.
+
+\bibitem{nowicki2026}
+M.~Nowicki (curator),
+Sharp Direct-Sum Savings in Sparse Positive-Semidefinite Factorizations (preprint release \texttt{VAEQYTHR\_0}, version 3.0.0, October 2026),
+Zenodo, \url{https://doi.org/10.5281/zenodo.23140997} (mirrored at \url{https://huggingface.co/datasets/PureOne/vaeqythr-0}).
+
+\bibitem{shaked2027}
+N.~Shaked-Monderer,
+On factor-width ranks,
+\textit{Linear Algebra Appl.} 752 (2027), 308--331
+(available online 11 September 2026),
+\url{https://doi.org/10.1016/j.laa.2026.09.011}.
+
+\bibitem{shaked2021}
+N.~Shaked-Monderer and A.~Berman,
+\textit{Copositive and Completely Positive Matrices},
+World Scientific Publishing, Hackensack, NJ, 2021.
+
+\bibitem{zhang2005}
+F.~Zhang (Ed.),
+\textit{The Schur Complement and Its Applications},
+Numerical Methods and Algorithms, vol.~4, Springer, New York, 2005.
+
+\end{thebibliography}
+
+\end{document}

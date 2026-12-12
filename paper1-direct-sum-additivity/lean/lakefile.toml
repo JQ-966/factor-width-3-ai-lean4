@@ -1,0 +1,11 @@
+name = "FactorWidth3"
+version = "0.1.0"
+defaultTargets = ["FactorWidth3"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FactorWidth3"

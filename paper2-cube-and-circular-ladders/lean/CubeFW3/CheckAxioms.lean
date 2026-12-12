@@ -1,0 +1,33 @@
+import CubeFW3
+
+#print axioms CubeFW3.hasWidthKFactorization_iff_mul_conjTranspose
+#print axioms CubeFW3.posSemidef_of_hasWidthKFactorization_real
+#print axioms CubeFW3.posSemidef_of_hasWidthKFactorization_complex
+#print axioms CubeFW3.frank_submatrix_equiv
+#print axioms CubeFW3.frank_diag_scale
+#print axioms CubeFW3.exists_distinct_support_factorization
+#print axioms CubeFW3.bipartite_k23free_distinct_support_pure_bound
+#print axioms CubeFW3.bipartite_k23free_pure_zero_of_eq
+#print axioms CubeFW3.bipartite_k23free_width3_bound
+#print axioms CubeFW3.bipartite_k23free_frank3_lower_bound
+#print axioms CubeFW3.bipartite_edge_cover_bound
+#print axioms CubeFW3.odd_hypercube_frank3_lower_bound
+#print axioms CubeFW3.cube_Q3_frank3_ge_eight
+#print axioms CubeFW3.k23_sharpness_witness
+#print axioms CubeFW3.k2q_sharpness_exact_frank3
+#print axioms CubeFW3.weighted_circular_ladder_width3_factorization
+#print axioms CubeFW3.even_ladder_graph_frank3_lower_bound
+#print axioms CubeFW3.even_ladder_weighted_laplacian_frank3_eq
+#print axioms CubeFW3.even_ladder_unsigned_gram_frank3_eq
+#print axioms CubeFW3.cubeIncidenceW_mul_conjTranspose
+#print axioms CubeFW3.cubeIncidenceW_graph_eq_Q3
+#print axioms CubeFW3.cube_Q3_unsigned_incidence_frank3_eq_eight
+#print axioms CubeFW3.cube_Q3_unsigned_incidence_posSemidef_real
+#print axioms CubeFW3.cube_Q3_unsigned_incidence_posSemidef_complex
+#print axioms CubeFW3.shifted_circular_ladder_width3_factorization
+#print axioms CubeFW3.even_ladder_pd_shift_frank3_eq
+#print axioms CubeFW3.even_ladder_unsigned_pd_shift_frank3_eq
+#print axioms CubeFW3.even_ladder_pd_shift_posDef_real
+#print axioms CubeFW3.even_ladder_unsigned_pd_shift_posDef_real
+#print axioms CubeFW3.even_ladder_pd_shift_posDef_complex
+#print axioms CubeFW3.even_ladder_unsigned_pd_shift_posDef_complex
